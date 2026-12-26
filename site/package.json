@@ -1,0 +1,14 @@
+{
+  "name": "river-rat-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8000 --bind 127.0.0.1 --directory public",
+    "test": "node test_rules.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
+    "playwright": "^1.66.1"
+  }
+}

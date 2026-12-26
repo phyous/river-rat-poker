@@ -1,0 +1,330 @@
+{
+  "Lynx": {
+    "by_half": [
+      {
+        "changed": 308,
+        "conditional": {
+          "base": -7.271396379314707,
+          "pooled": -7.109932056920864,
+          "pooled_minus_base": 0.1614643223938425
+        },
+        "improved": 196,
+        "legs": 512,
+        "live": 308,
+        "unconditional": {
+          "base": -4.3741993844315035,
+          "pooled": -4.277068502991457,
+          "pooled_minus_base": 0.09713088144004589
+        }
+      },
+      {
+        "changed": 315,
+        "conditional": {
+          "base": -7.189500312578593,
+          "pooled": -7.069337838760078,
+          "pooled_minus_base": 0.12016247381851489
+        },
+        "improved": 184,
+        "legs": 512,
+        "live": 315,
+        "unconditional": {
+          "base": -4.423227731371595,
+          "pooled": -4.3492996468934075,
+          "pooled_minus_base": 0.07392808447818787
+        }
+      }
+    ],
+    "by_seat": [
+      {
+        "changed": 369,
+        "conditional": {
+          "base": -7.286859086270106,
+          "pooled": -7.17438500463603,
+          "pooled_minus_base": 0.11247408163407557
+        },
+        "improved": 214,
+        "legs": 512,
+        "live": 369,
+        "unconditional": {
+          "base": -5.25166211490951,
+          "pooled": -5.170601692794326,
+          "pooled_minus_base": 0.08106042211518337
+        }
+      },
+      {
+        "changed": 254,
+        "conditional": {
+          "base": -7.147368820698889,
+          "pooled": -6.965954433190378,
+          "pooled_minus_base": 0.18141438750851102
+        },
+        "improved": 166,
+        "legs": 512,
+        "live": 254,
+        "unconditional": {
+          "base": -3.545765000893589,
+          "pooled": -3.455766457090539,
+          "pooled_minus_base": 0.08999854380305039
+        }
+      }
+    ],
+    "changed": 623,
+    "changed_forecasts": 14,
+    "conditional": {
+      "base": -7.229988255684088,
+      "pooled": -7.0894068904350735,
+      "pooled_minus_base": 0.14058136524901393
+    },
+    "improved": 380,
+    "influence": {
+      "leave_one_out_range": [
+        0.08369478082675133,
+        0.0875428824566061
+      ],
+      "max_abs_mean_shift": 0.0020133994974892294,
+      "max_squared_share": 0.02315308561153323,
+      "pair": 354,
+      "value": -0.9433176602578794
+    },
+    "interval": [
+      0.05388328761770425,
+      0.1171756783005295
+    ],
+    "legs": 1024,
+    "live": 623,
+    "live_prefixes": 14,
+    "mean": 0.08552948295911687,
+    "nominal_interval": [
+      0.059620576616483914,
+      0.11143838930174983
+    ],
+    "nonzero_pairs": 410,
+    "pairs": 512,
+    "se": 0.013219072565941497,
+    "unconditional": {
+      "base": -4.39871355790155,
+      "pooled": -4.313184074942432,
+      "pooled_minus_base": 0.08552948295911687
+    }
+  },
+  "Ovb": {
+    "by_half": [
+      {
+        "changed": 63,
+        "conditional": {
+          "base": -6.997758050273094,
+          "pooled": -6.883861981750853,
+          "pooled_minus_base": 0.1138960685222411
+        },
+        "improved": 36,
+        "legs": 128,
+        "live": 63,
+        "unconditional": {
+          "base": -3.4442090403687886,
+          "pooled": -3.388150819142998,
+          "pooled_minus_base": 0.056058221225790544
+        }
+      },
+      {
+        "changed": 68,
+        "conditional": {
+          "base": -6.998987474551076,
+          "pooled": -6.919590774848652,
+          "pooled_minus_base": 0.07939669970242368
+        },
+        "improved": 40,
+        "legs": 128,
+        "live": 68,
+        "unconditional": {
+          "base": -3.718212095855259,
+          "pooled": -3.6760325991383467,
+          "pooled_minus_base": 0.042179496716912575
+        }
+      }
+    ],
+    "by_seat": [
+      {
+        "changed": 62,
+        "conditional": {
+          "base": -6.952936819478242,
+          "pooled": -6.924729438147507,
+          "pooled_minus_base": 0.028207381330734266
+        },
+        "improved": 36,
+        "legs": 128,
+        "live": 62,
+        "unconditional": {
+          "base": -3.3678287719347733,
+          "pooled": -3.354165821602699,
+          "pooled_minus_base": 0.01366295033207441
+        }
+      },
+      {
+        "changed": 69,
+        "conditional": {
+          "base": -7.039243806217785,
+          "pooled": -6.88235148369372,
+          "pooled_minus_base": 0.15689232252406485
+        },
+        "improved": 40,
+        "legs": 128,
+        "live": 69,
+        "unconditional": {
+          "base": -3.7945923642892745,
+          "pooled": -3.7100175966786457,
+          "pooled_minus_base": 0.08457476761062871
+        }
+      }
+    ],
+    "changed": 131,
+    "changed_forecasts": 9,
+    "conditional": {
+      "base": -6.9983962247074665,
+      "pooled": -6.902408225496275,
+      "pooled_minus_base": 0.09598799921119083
+    },
+    "improved": 76,
+    "influence": {
+      "leave_one_out_range": [
+        0.0418885379868674,
+        0.05534444337057005
+      ],
+      "max_abs_mean_shift": 0.007230320984484161,
+      "max_squared_share": 0.14444483945168446,
+      "pair": 11,
+      "value": 0.96736962400084
+    },
+    "interval": [
+      0.003753541323929556,
+      0.09448417661877356
+    ],
+    "legs": 256,
+    "live": 131,
+    "live_prefixes": 9,
+    "mean": 0.049118858971351556,
+    "nominal_interval": [
+      0.011978035139276179,
+      0.08625968280342694
+    ],
+    "nonzero_pairs": 85,
+    "pairs": 128,
+    "se": 0.018949747970919556,
+    "unconditional": {
+      "base": -3.5812105681120237,
+      "pooled": -3.5320917091406723,
+      "pooled_minus_base": 0.049118858971351556
+    }
+  },
+  "River": {
+    "by_half": [
+      {
+        "changed": 1270,
+        "conditional": {
+          "base": -7.113908729774021,
+          "pooled": -7.01260314595023,
+          "pooled_minus_base": 0.10130558382379055
+        },
+        "improved": 597,
+        "legs": 2048,
+        "live": 1270,
+        "unconditional": {
+          "base": -4.411457073639164,
+          "pooled": -4.348635739920309,
+          "pooled_minus_base": 0.0628213337188545
+        }
+      },
+      {
+        "changed": 1253,
+        "conditional": {
+          "base": -7.06995585464537,
+          "pooled": -6.991185378755049,
+          "pooled_minus_base": 0.07877047589032027
+        },
+        "improved": 594,
+        "legs": 2048,
+        "live": 1253,
+        "unconditional": {
+          "base": -4.325514983335277,
+          "pooled": -4.27732191385746,
+          "pooled_minus_base": 0.04819306947781802
+        }
+      }
+    ],
+    "by_seat": [
+      {
+        "changed": 1475,
+        "conditional": {
+          "base": -7.213999928677925,
+          "pooled": -7.066600789527483,
+          "pooled_minus_base": 0.14739913915044162
+        },
+        "improved": 687,
+        "legs": 2048,
+        "live": 1475,
+        "unconditional": {
+          "base": -5.195629831445283,
+          "pooled": -5.089470783473162,
+          "pooled_minus_base": 0.10615904797211981
+        }
+      },
+      {
+        "changed": 1048,
+        "conditional": {
+          "base": -6.920485570499731,
+          "pooled": -6.910997242732665,
+          "pooled_minus_base": 0.009488327767064821
+        },
+        "improved": 504,
+        "legs": 2048,
+        "live": 1048,
+        "unconditional": {
+          "base": -3.541342225529159,
+          "pooled": -3.536486870304606,
+          "pooled_minus_base": 0.0048553552245527015
+        }
+      }
+    ],
+    "changed": 2523,
+    "changed_forecasts": 45,
+    "conditional": {
+      "base": -7.092080369672475,
+      "pooled": -7.001966418920678,
+      "pooled_minus_base": 0.09011395075179758
+    },
+    "improved": 1191,
+    "influence": {
+      "leave_one_out_range": [
+        0.05478478883426973,
+        0.05633395237282733
+      ],
+      "max_abs_mean_shift": 0.000826750774491075,
+      "max_squared_share": 0.005481745654132012,
+      "pair": 1781,
+      "value": -1.6368516337848944
+    },
+    "interval": [
+      0.028781468127239324,
+      0.08223293506943319
+    ],
+    "legs": 4096,
+    "live": 2523,
+    "live_prefixes": 45,
+    "mean": 0.055507201598336255,
+    "nominal_interval": [
+      0.033626703232875796,
+      0.07738769996379671
+    ],
+    "nonzero_pairs": 1625,
+    "pairs": 2048,
+    "se": 0.011163724622217784,
+    "unconditional": {
+      "base": -4.3684860284872205,
+      "pooled": -4.312978826888885,
+      "pooled_minus_base": 0.055507201598336255
+    }
+  },
+  "common_gain": true,
+  "nominal_z": 1.959964,
+  "simultaneous_z": 2.39398,
+  "unit": "nats per dealt leg"
+}

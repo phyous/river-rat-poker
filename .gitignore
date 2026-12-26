@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+.wrangler/
+.DS_Store
+.env*
+__pycache__/
+target/
+work/
+*.log
