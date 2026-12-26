@@ -201,8 +201,8 @@ nav .guide-open{display:grid;place-items:center;padding:9px 6px}
 @media(max-width:390px){
   .seat-heading h1{font-size:30px}
   .seat-heading .dismiss{height:32px;width:32px}
-  #list [data-player]{grid-template-columns:20px 1fr;gap:3px 8px}
-  #list .arrow{display:none}
+  #list [data-player]{grid-template-columns:20px 1fr 16px;gap:3px 8px}
+  #list .arrow{width:16px}
   #list .fresh{margin-left:28px}
   #count{gap:5px}
   #presets{gap:4px}

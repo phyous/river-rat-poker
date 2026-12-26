@@ -19,6 +19,7 @@ try {
   const wait = async () => {
     await page.waitForSelector("#acts button", { timeout: 120000 });
     assert.doesNotMatch(await page.locator("#acts").innerText(), /Try again/);
+    assert.equal(await page.locator(".me .card.up").count(), 2, "Both cards face up when actions appear");
     assert.deepEqual(errors, []);
   };
   const start = async (model, name) => {

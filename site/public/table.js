@@ -121,8 +121,23 @@ async function hand() {
     const n = s.n, b = spot(btnSeat(n)).root, r = b.getBoundingClientRect(), t = $("#table").getBoundingClientRect(), left = r.left + r.width / 2 < t.left + t.width * .6, el = $("#btn"), pl = b.querySelector(".plate").getBoundingClientRect(), tall = t.width < 600;
     const bx = (tall && players > 2 && !left ? pl.left - 16 : left ? (tall && players > 2 && b.classList.contains("side") ? pl.right + 16 : pl.left - 20) : pl.right + 20); el.style.left = Math.max(18, Math.min(t.width - 18, bx - t.left)) + "px"; el.style.top = pl.top + pl.height / 2 - t.top + "px"; el.classList.add("on");
     money(parse("")); let i = 0;
-    for (let k = 0; k < 2; k++) for (let j = 0; j < n; j++) { const e = spot((smallBlind(n) + j) % n), c = card(e === spots[0] ? s.hole[k] : null, false); e.cards.append(c); dealt(c, i * (n > 3 ? .6 : 1)); if (e === spots[0]) setTimeout(() => c.classList.add("up"), 330 + i * 60); i++; }
-    await sleep(420 + i * 70); if (my !== round) return; await play(s); fast = false; if (my === round) await flow(my, first);
+    // A resumed or reduced-motion hand skips the deal. The player must
+    // see both cards by the time the betting controls become available.
+    const instant = still || back;
+    let readyAt = 0;
+    for (let k = 0; k < 2; k++) for (let j = 0; j < n; j++) {
+      const seat = spot((smallBlind(n) + j) % n), mine = seat === spots[0];
+      const c = card(mine ? s.hole[k] : null, instant);
+      seat.cards.append(c);
+      if (instant) continue;
+      const order = i++ * (n > 3 ? .6 : 1);
+      dealt(c, order);
+      const landed = 340 + order * 90;
+      if (mine) setTimeout(() => c.classList.add("up"), landed);
+      readyAt = Math.max(readyAt, landed + (mine ? 420 : 0));
+    }
+    if (!instant) await sleep(readyAt);
+    if (my !== round) return; await play(s); fast = false; if (my === round) await flow(my, first);
   } catch (e) { fail(e, my); } finally { if (my === round) busy = false; }
 }
 /** Let opponents act until it is your turn or the hand ends. The next opponent starts thinking while the
