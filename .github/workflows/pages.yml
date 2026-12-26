@@ -1,4 +1,4 @@
-name: Publish River Rat
+name: Publish RiverRat
 
 on:
   push:
@@ -25,6 +25,7 @@ jobs:
       - name: Check the game rules and packaged players
         run: |
           node site/test_rules.mjs
+          node site/test_specialist.mjs
           python3 - <<'PY'
           from pathlib import Path
           import gzip, json

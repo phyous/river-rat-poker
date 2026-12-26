@@ -6,9 +6,10 @@ const url = new URL(process.argv[2] || "http://127.0.0.1:8000/play.html");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  const errors = [];
+  const errors = [], files = new Set();
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => {
+    files.add(new URL(r.url()).pathname.split("/").pop());
     if (!r.ok() && r.status() !== 304) errors.push(`${r.status()} ${r.url()}`);
     if (r.url().startsWith("http") && !r.url().startsWith(new URL("./", url).href)) errors.push(`unexpected request ${r.url()}`);
   });
@@ -22,43 +23,62 @@ try {
     assert.equal(await page.locator(".me .card.up").count(), 2, "Both cards face up when actions appear");
     assert.deepEqual(errors, []);
   };
-  const start = async (model, name) => {
-    url.searchParams.set("model", model);
-    await page.goto(url.href, { waitUntil: "domcontentloaded" });
-    await wait();
-    assert.equal(await page.locator(".opp .plate b").innerText(), name);
-    assert.equal(await page.locator(".me .card").count(), 2);
-    console.log(model, await page.locator("#acts").innerText());
-  };
-  await start("rat", "River Rat");
-  const g4 = await state("rat");
-  assert.ok(g4.live || g4.hands === 1);
-  await start("final1", "Specialist");
-  await start("population", "Population");
-  assert.deepEqual(await state("rat"), g4);
-  const first = await state("population");
+  await page.goto(url.href, { waitUntil: "domcontentloaded" });
+  await wait();
+  assert.equal(await page.locator(".opp .plate b").innerText(), "RiverRat");
+  assert.equal(await page.locator("#pick").isVisible(), false);
+  const engine = await page.evaluate(async () => (await (await fetch("./engine/manifest.json")).json()).versions.final1);
+  assert.ok(files.has(engine.wasm) || files.has(engine.wasmt));
+  for (const key of ["pre", "flop", "turn"]) assert.ok(files.has(engine[key]));
+  const first = await state("final1");
   if (first?.live) {
     assert.deepEqual(first.live.t.stacks, [20000, 20000]);
     await page.reload({ waitUntil: "domcontentloaded" });
     await wait();
-    assert.deepEqual(await state("population"), first);
+    assert.deepEqual(await state("final1"), first);
   }
   for (let i = 0; i < 16; i++) {
     if (await page.locator("#acts").getByText("Next hand", { exact: false }).count()) break;
-    await page.locator("#acts button").filter({ hasText: /Fold|Check|Call/ }).first().click();
+    // Finish preflop even when RiverRat just calls the blind. This keeps
+    // the browser smoke test independent of the time spent on a flop solve.
+    const fold = page.locator("#acts button").filter({ hasText: "Fold" });
+    if (await fold.count()) await fold.click();
+    else {
+      await page.locator("#presets button").filter({ hasText: "All in" }).click();
+      await page.locator("#acts .main").click();
+    }
     await wait();
   }
   await page.locator("#acts button").filter({ hasText: "What it was thinking" }).click();
   assert.ok(await page.locator("#think .did").count());
   await page.locator("#review button").click();
-  assert.equal(await state("population"), null);
+  assert.equal(await state("final1"), null);
+  const stats = await page.evaluate(() => JSON.parse(localStorage.getItem("rr.rec.final1")));
+  assert.equal(stats.n, 1);
+  assert.ok(Number.isFinite(stats.w));
+  const score = await page.locator("#score").innerText();
+  assert.match(score, /big blinds? · 1 hand/);
+  assert.equal(Number(score.split(" ")[0].replace("−", "-")), stats.w / 100);
   await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
   await wait();
-  const second = await state("population");
+  const second = await state("final1");
   assert.deepEqual(second.live.t.stacks, [20000, 20000]);
   assert.deepEqual(second.live.chairs, [1, 0]);
   assert.deepEqual(errors, []);
-  console.log("Fresh stacks, alternating seats, saved games, hand review and web assets verified.");
+  await page.locator("#who").click();
+  await page.locator('#count input[value="6"]').check();
+  await page.locator('#list [data-player="station"]').click();
+  await wait();
+  assert.equal(await page.locator(".opp .plate").count(), 5);
+  const practice = await page.evaluate(() => localStorage.getItem("rr.game.station.6"));
+  assert.ok(practice);
+  await page.goto(new URL("?model=final1", url).href, { waitUntil: "domcontentloaded" });
+  await wait();
+  assert.deepEqual(await state("final1"), second);
+  assert.equal(await page.locator("#score").innerText(), score);
+  assert.equal(await page.evaluate(() => localStorage.getItem("rr.game.station.6")), practice);
+  assert.deepEqual(errors, []);
+  console.log("RiverRat default, score, fresh stacks, alternating seats, hand review, separate saves and web assets verified.");
 } finally {
   await browser.close();
 }

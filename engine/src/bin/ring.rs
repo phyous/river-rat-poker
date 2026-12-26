@@ -1,4 +1,4 @@
-// 3 to 6-player test: one River Rat against n-1 simple opponents.
+// 3 to 6-player test: one RiverRat against n-1 simple opponents.
 //   ring <nets-dir> <table.bin>[,<table.bin>...] <players> <station|nit|maniac|random|mix> <hands> <seed>
 // Every deck is played n times, with the bot in each seat in turn, so card luck largely cancels.
 use engine::{bot::*, cards::*, multi::*, net::*, pre6::Table, tree::Act};

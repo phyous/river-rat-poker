@@ -29,7 +29,7 @@ def categories(mass):
 
 
 def examples(policies, theta):
-    print("\nPossible button hands, with River Rat in the big blind")
+    print("\nPossible button hands, with RiverRat in the big blind")
     print(f"{'Actions':12} {'Model':12} {'Pair':>10} {'Suited':>10} {'Any ace':>10}")
     for line in ("ck", "b250c", "b250b1000c"):
         view = model.public(policies[0, line])

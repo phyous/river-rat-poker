@@ -1,4 +1,4 @@
-# River Rat illustration
+# RiverRat illustration
 
 The [launch illustration](public/assets/river-rat.webp) was created with the built-in OpenAI image generation tool (`image_gen`) and exported as a transparent WebP.
 

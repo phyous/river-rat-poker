@@ -3,7 +3,7 @@ import { PLAYERS, HANDS_PER_LEVEL } from "./players.js";
 const $ = (s) => document.querySelector(s), sleep = (ms) => new Promise((r) => setTimeout(r, (still ? 0.3 : fast ? 0.35 : 1) * ms));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches, num = (n) => Math.round(n).toLocaleString("en-US");
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("rr." + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("rr." + k, JSON.stringify(v)); } catch {} } };
-let who, game, snap, busy = false, shown, round = 0, sound = store.get("sound", false), ac, players = store.get("players", 2), want = players, // want: the count picked in the dialog
+let who, game, snap, busy = false, shown, round = 0, sound = store.get("sound", false), ac, players = 2, want = players, // want: the count picked in the dialog
   fast = false, spots = [];
 // players = chairs at the table (0 is yours); a hand has snap.n seats, only the chairs still in
 const parse = (a) => read(a, snap?.n ?? 2, snap?.t);
@@ -146,7 +146,7 @@ const upNext = (s) => { const g = read(s.action, s.n, s.t); return game.step && 
 async function flow(my, next) {
   while (next && my === round) { turn(spot(parse(snap.action).turn), true);
     const timer = who.max === 2 && setTimeout(() => {
-      if (my === round) msg(who.id === "final1" ? "Specialist is thinking… Some decisions take a minute." : `${who.name} is weighing the options on your device…`);
+      if (my === round) msg("RiverRat is thinking… Some decisions take a minute.");
     }, 1600);
     let s;
     try { s = await next; } finally { if (timer) clearTimeout(timer); }
@@ -180,8 +180,8 @@ function ended() {
   if (!game.chips) return false; const w = game.winner(), won = w === 0; if (!won && game.chips[0]) return false;
   const t = store.get("wins." + who.id, { n: 0, w: 0 }); store.set("wins." + who.id, { n: t.n + 1, w: t.w + won }); store.set(slot(), null);
   standings(); turn(won ? spots[0] : null); controls(null); if (won) $("#table").classList.add("won");
-  msg(won ? `You win the game. All ${num(players * STACK)} chips are yours, after ${game.hands} hands.` : players === 2 ? `${who.name} has all the chips. You lasted ${game.hands} hands.` : `You're out of chips and finish ${place(game.chips.filter(Boolean).length + 1)} of ${players}.`);
-  button("Change opponent", choose, ""); button("New game", () => sit(who, true), "main"); return true;
+  msg(won ? `You win the game. All ${num(players * STACK)} chips are yours, after ${game.hands} hands.` : players === 2 ? `${spots[1].name} has all the chips. You lasted ${game.hands} hands.` : `You're out of chips and finish ${place(game.chips.filter(Boolean).length + 1)} of ${players}.`);
+  button("Game modes", choose, ""); button("New game", () => sit(who, true), "main"); return true;
 }
 const show = (c) => c.map((c) => (c[0] === "T" ? "10" : c[0]) + { c: "♣", d: "♦", h: "♥", s: "♠" }[c[1]]).join(" ");
 const names = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l.at(-1);
@@ -197,11 +197,11 @@ async function after(my) {
     const pots = s.pots ?? [{ size: g.total, winners: s.winners }], top = pots.at(-1).winners, h = (p) => rank([...s.cards[p], ...s.board]).n;
     const say1 = (w) => w.length > 1 ? `${w.includes(me) ? "You and " + names(w.filter((x) => x !== me).map((x) => spot(x).name)) : names(w.map((x) => spot(x).name))} split` : w[0] === me ? "You win" : `${spot(w[0]).name} wins`;
     line = pots.length > 1 ? pots.map((p, i) => `${say1(p.winners)} the ${i ? "side pot" : "main pot"} of ${num(p.size)} with ${h(p.winners[0])}`).join(". ") + "." : `${say1(top)}${top.length > 1 ? " the pot" : mine ? " " + num(won) : ""} with ${h(top[0])}.`;
-  } else line = mine ? `${s.n > 2 ? "Everyone" : who.name} folds. You win ${num(won)}.` : s.n > 2 ? `${spot(s.winners[0]).name} takes the pot.` : `You fold and lose ${num(-won)}.`;
+  } else line = mine ? `${s.n > 2 ? "Everyone" : spot(1 - me).name} folds. You win ${num(won)}.` : s.n > 2 ? `${spot(s.winners[0]).name} takes the pot.` : `You fold and lose ${num(-won)}.`;
   if (won < 0 && (s.n > 2 || g.live.length > 1)) line += ` You lose ${num(-won)}.`;
   const pays = s.net.map((v, p) => [p, v + g.put?.[p]]).filter(([p, v]) => s.winners.includes(p) && v > 0);
   await Promise.all(pays.map(([p, v]) => { click(); return fly(chips(v), $("#pot"), spot(p).plate, 480); })); if (my !== round) return; $("#pot").innerHTML = "";
-  if (g.live.length === 1 && s.n === 2 && s.cards?.[1 - me]) line += ` <small>${who.name} had ${show(s.cards[1 - me])}.</small>`;
+  if (g.live.length === 1 && s.n === 2 && s.cards?.[1 - me]) line += ` <small>${spot(1 - me).name} had ${show(s.cards[1 - me])}.</small>`;
   const gone = close(s).filter((x) => x !== "You"); if (gone.length) line += ` ${names(gone)} ${gone.length > 1 ? "are" : "is"} out.`;
   standings(); if (ended()) { msg(line + " " + $("#msg").innerHTML); return; }
   msg(line); $("#raise").hidden = true; $("#acts").innerHTML = "";
@@ -210,7 +210,7 @@ async function after(my) {
 function fail(e, my, loading = false) {
   if (my !== round) return; console.error(e); turn(null); controls(null);
   msg(loading ? "Couldn’t load the model. Check your connection and retry." : "The engine stopped. This hand doesn’t count.");
-  button("Change opponent", choose);
+  button("Game modes", choose);
   button("Try again", () => sit(who, false, players), "main");
 }
 
@@ -279,7 +279,7 @@ function list() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.player = p.id;
-    const badge = p.id === "population" ? "<small>Latest</small>" : "";
+    const badge = p.id === "final1" ? "<small>Heads-up</small>" : "";
     b.innerHTML = `<svg class="suit ${p.suit}" viewBox="0 0 32 32" aria-hidden="true"><path d="${SUIT[p.suit]}"/></svg>
       <b>${p.name}${badge}</b><span>${p.text}</span>
       <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>`;
@@ -319,16 +319,14 @@ function list() {
 async function sit(p, fresh = false, count = players) {
   const my = ++round;
   const url = new URL(location.href);
-  if (url.searchParams.has("model") || url.searchParams.has("bot")) {
-    url.searchParams.delete("bot");
-    if (count === 2) url.searchParams.set("model", p.id);
-    else url.searchParams.delete("model");
-    history.replaceState(history.state, "", url);
-  }
+  // Keep old model links working, and preserve the table size on reload.
+  for (const key of ["model", "bot", "mode", "players"]) url.searchParams.delete(key);
+  if (p.mode) url.searchParams.set("mode", p.mode);
+  if (count > 2) url.searchParams.set("players", count);
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
   busy = true;
   who = p;
   players = want = count;
-  store.set("players", count);
   snap = null;
   $("#table").classList.remove("won");
   if (fresh) store.set(slot(), null);
@@ -342,7 +340,7 @@ async function sit(p, fresh = false, count = players) {
   standings();
   score();
   turn(players === 2 ? spots[1] : null, true);
-  msg(saved ? "Resuming your game…" : players > 2 ? "Shuffling…" : `${p.name} is sitting down…`);
+  msg(saved ? "Resuming your game…" : p.mode ? "Shuffling…" : "Loading RiverRat… Some moves take a minute.");
   try {
     await game.load?.((x) => {
       if (my === round) msg(`Loading ${p.name} · ${Math.round(x * 100)}%`);
@@ -358,12 +356,11 @@ async function sit(p, fresh = false, count = players) {
 }
 $("#who").onclick = choose; $("#snd").onclick = () => { sound = !sound; store.set("sound", sound); snd(); click(); };
 const snd = () => { $("#snd").title = sound ? "Sound is on" : "Sound is off"; $("#snd").setAttribute("aria-pressed", sound); }; snd();
-$("#pick").addEventListener("cancel", (e) => { if (!who) e.preventDefault(); });
-seats();
 const query = new URLSearchParams(location.search);
-const requested = PLAYERS.find(p => p.id === (query.get("model") || query.get("bot")));
-if (requested) sit(requested, false, 2);
-else choose();
+const legacy = query.get("model") || query.get("bot");
+const requested = PLAYERS.find(p => p.id === legacy || p.mode === query.get("mode")) ?? PLAYERS[0];
+const count = Number(query.get("players"));
+sit(requested, false, Number.isInteger(count) && count >= 2 && count <= requested.max ? count : 2);
 addEventListener("resize", layout);
 document.fonts.ready.then(layout);
 

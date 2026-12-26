@@ -136,25 +136,21 @@ class Match {
   step() { return this.table.step(); }
 }
 
+// The storage keys stay the same so returning players can resume their games.
 export const PLAYERS = [
   {
-    id: "population", name: "Population", names: ["Population"], max: 2, suit: "s",
-    text: "Studied three bots to read your bets. Fresh chips each hand.",
-    make: (_, saved) => new Match("population", saved)
-  },
-  {
-    id: "rat", name: "Balanced G4", names: ["River Rat", "Dock Rat", "Marsh Rat", "Pack Rat", "Wharf Rat"], max: 6, suit: "h",
-    text: "Play a tournament against the original self-play engine.",
-    make: (n, saved) => new Local(new Solver("g4"), n, saved)
-  },
-  {
-    id: "final1", name: "Specialist", names: ["Specialist"], max: 2, suit: "d",
-    text: "Studied Slumbot. Fresh chips each hand. Some moves take a minute.",
+    id: "final1", name: "RiverRat", names: ["RiverRat"], max: 2, suit: "s",
+    text: "Play one-on-one with fresh chips each hand. Some decisions take a minute.",
     make: (_, saved) => new Match("final1", saved)
   },
   {
-    id: "station", name: "The Station", names: ["The Station", "Sticky", "Curious", "One More", "Any Two"], max: 6, suit: "c",
-    text: "An easier tournament opponent that calls most bets.",
+    id: "rat", mode: "tournament", name: "Tournament", names: ["Alex", "Blair", "Sam", "Lee", "Quinn"], max: 6, suit: "h",
+    text: "Take on a table of bots. Win all the chips to finish first.",
+    make: (n, saved) => new Local(new Solver("g4"), n, saved)
+  },
+  {
+    id: "station", mode: "practice", name: "Practice", names: ["Jamie", "Casey", "Drew", "Taylor", "Max"], max: 6, suit: "c",
+    text: "Learn the game against bots that call most bets.",
     make: (n, saved) => new Local(new Station(), n, saved)
   }
 ];

@@ -18,7 +18,7 @@ for (const N of (ns.length ? ns : ["2", "3", "4", "6"]).map(Number)) {
   slow = count = total = 0;
   let wins = 0, hands = 0;
   for (let i = 0; i < +games; i++) {
-    const rat = new Solver("g4"), dumb = new Station(), g = new Local(rat, N); // chair 0 is played by the calling station, the rest by River Rat
+    const rat = new Solver("g4"), dumb = new Station(), g = new Local(rat, N); // chair 0 is played by the calling station, the rest by RiverRat
     for (;;) {
       assert.equal(g.chips.reduce((a, b) => a + b), 20000 * N, "chips"); let s = await g.deal();
       for (let k = 0; !s.over; k++) { assert(k < 300); const n = await g.step(); if (n) { s = n; continue; } const { parse } = await import("./public/rules.js"), G = parse(g.action, g.n, g.t); if (G.over) break; let m = (await dumb.move(g.action, g.board(G), G, g.cards[G.turn])).move; m = m[0] === "b" && !G.canRaise ? "c" : m; s = g.act(G.toCall > 0 ? (m === "k" ? "c" : m) : m === "f" || m === "c" ? "k" : m); }

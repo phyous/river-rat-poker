@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1916">
-<title>Play River Rat · No-limit hold’em</title>
-<meta name="description" content="Play no-limit hold'em, 2 to 6 players, against an engine that works out every decision on your own device.">
+<title>Play RiverRat · No-limit hold’em</title>
+<meta name="description" content="Play heads-up no-limit hold’em against RiverRat. The engine runs in your browser, with 20,000 play chips per hand.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./table.css">
 </head>
 <body>
 <header>
-  <a class="home" href="./" aria-label="Back to the River Rat model card">
+  <a class="home" href="./" aria-label="Back to the RiverRat model card">
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
-    River Rat
+    RiverRat
   </a>
   <div id="score" aria-live="polite"></div>
   <nav aria-label="Table controls">
-    <button id="who" class="plain" aria-haspopup="dialog" aria-controls="pick">Opponents</button>
+    <button id="who" class="plain" aria-haspopup="dialog" aria-controls="pick">Game modes</button>
     <button type="button" class="plain guide-open" aria-haspopup="dialog" aria-controls="guide" aria-label="How does this work?" title="How does this work?"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5.9-1.5 2.2M12 17v.1"/></svg></button><button id="snd" class="plain" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
   </nav>
 </header>
 <main id="room" aria-label="Poker table">
   <noscript>Enable JavaScript to play this game. <a href="./">Return to the model card</a></noscript>
   <div id="table">
-    <div class="felt"></div><div class="mark" aria-hidden="true"><span>River</span> <span>Rat</span></div>
+    <div class="felt"></div><div class="mark" aria-hidden="true">RiverRat</div>
     <div id="mid"><div id="board"></div><div id="pot"></div></div>
     <div id="seats"></div>
     <div id="btn" title="Dealer button">D</div>
@@ -41,14 +41,14 @@
 <dialog id="pick" aria-labelledby="pick-title">
   <form method="dialog">
     <div class="seat-heading">
-      <h1 id="pick-title" tabindex="-1" autofocus>Take a seat</h1>
+      <h1 id="pick-title" tabindex="-1" autofocus>Game modes</h1>
       <button type="button" class="plain guide-open" aria-haspopup="dialog" aria-controls="guide">How it works</button>
       <button id="dismiss-pick" class="dismiss" aria-label="Back to the table" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
     <p>No-limit Texas hold’em with 20,000 play chips per seat.</p>
     <fieldset id="count"><legend>Players, including you</legend></fieldset>
     <div id="list"></div>
-    <label class="check"><input type="checkbox" id="rise"> Raise blinds every 10 hands in tournaments</label>
+    <label class="check"><input type="checkbox" id="rise"> Raise blinds every 10 hands in tournament and practice games</label>
     <div class="more"><a href="./">← Model card</a><a href="https://www.slumbot.com/" target="_blank" rel="noopener noreferrer">Play on Slumbot ↗</a></div>
   </form>
 </dialog>
@@ -57,18 +57,18 @@
     <h2 id="guide-title">How does this work?</h2>
     <button class="dismiss" aria-label="Close guide" autofocus><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </form>
-  <p class="lede">River Rat works out a strategy in your browser. It sees its own cards, the board and the bets. Your cards stay hidden from the engine.</p>
-  <h3>Inside a heads-up decision</h3>
+  <p class="lede">In heads-up play, you face RiverRat, a specialist trained to play against a poker bot called Slumbot. It sees its own cards, the board and the bets. Your cards stay hidden.</p>
+  <h3>How RiverRat chooses a move</h3>
   <ol>
-    <li><strong>Weigh possible hands.</strong> Each player can start with 1,326 possible pairs of cards. Bets and raises change which hands look likely. River Rat tracks that mix, called a range, for each player.</li>
+    <li><strong>Weigh possible hands.</strong> Each player can start with 1,326 possible pairs of cards. Bets and raises change which hands look likely. RiverRat tracks that mix, called a range, for each player.</li>
     <li><strong>Compare moves.</strong> The solver tests bets and replies across both ranges, including your actual bet size. Small neural networks estimate the value of future betting. On the river, the solver calculates payouts directly.</li>
     <li><strong>Mix up the play.</strong> The solver gives more weight to actions that would have earned more than the current mix. It then samples a move for its cards. That’s why the same hand can play differently twice.</li>
   </ol>
   <section class="odds" aria-labelledby="odds-title">
     <h3 id="odds-title">When should you call?</h3>
-    <p>There are 1,000 chips in the pot on the river. Your hand beats only a bluff. Try changing River Rat’s bet.</p>
+    <p>There are 1,000 chips in the pot on the river. Your hand beats only a bluff. Try changing RiverRat’s bet.</p>
     <fieldset id="example-bet">
-      <legend>River Rat bets</legend>
+      <legend>RiverRat bets</legend>
       <label><input type="radio" name="wager" value="500"><span>500</span></label>
       <label><input type="radio" name="wager" value="1000" checked><span>1,000</span></label>
       <label><input type="radio" name="wager" value="2000"><span>2,000</span></label>
@@ -81,27 +81,21 @@
     <p>More bluffs favor calling. Fewer favor folding. Mixing strong hands with bluffs makes the decision harder.</p>
   </section>
   <details>
-    <summary>What makes this engine different?</summary>
-    <p>Many poker bots use a neural network to pick a move. River Rat uses its networks to estimate what happens <em>after</em> the current betting round. The solver decides how to play this round, using the board, stacks and bet sizes in front of it.</p>
-    <p>That idea has roots in poker engines like DeepStack. Balanced G4 fits the two-player solver and three networks into a download of about 4.2 MB.</p>
+    <summary>What did RiverRat learn from Slumbot?</summary>
+    <p>RiverRat studied how Slumbot bets with different hands. It uses those patterns to estimate which cards a bet might represent. Its training stays fixed while you play.</p>
+    <p>RiverRat searches for a strategy in your browser. A difficult decision can take a minute.</p>
   </details>
   <details>
-    <summary>How does River Rat learn?</summary>
-    <p>The balanced engine, G4, trains on situations from self-play. Its networks start with what each hand would win at showdown and learn how betting changes that value. They stay fixed as you play.</p>
-    <p>During play, the solver keeps track of how much better each alternative action would have done. It uses this “regret” to update both players’ strategies. The method is called discounted CFR+.</p>
-    <p>Population learned from three different poker bots. It uses your bets before the flop to refine its estimate of which cards you hold. It starts fresh each hand.</p>
-    <p>The Specialist studied one opponent, Slumbot, before its benchmark. Its score tells you how it did against Slumbot.</p>
-  </details>
-  <details>
-    <summary>What changes with more players?</summary>
-    <p>With three to six players, River Rat starts from a precomputed strategy before the flop. It solves later rounds for the players still in the hand and switches to the two-player solver when only two remain.</p>
+    <summary>How do I keep score?</summary>
+    <p>In heads-up play, you both start each hand with 20,000 chips. The dealer button alternates. The score at the top tracks your total winnings or losses in big blinds. One big blind is 100 chips.</p>
+    <p>Tournament and practice games use separate opponents. Your chips carry over between hands and you play until one player has them all. Your browser saves each game separately.</p>
   </details>
   <details>
     <summary>What does bb/100 mean?</summary>
     <p>It’s the average number of big blinds won per 100 hands. With a 100-chip big blind, winning 500 chips over 100 hands gives you +5 bb/100. A negative score means a loss.</p>
-    <p>Cards can swing a short match. The <a href="./#benchmarks">benchmark results</a> show who played, how many hands they played and how uncertain each score is.</p>
+    <p>Luck can swing a short match. See how we measured <a href="./#benchmarks">RiverRat’s result against Slumbot</a>.</p>
   </details>
-  <p class="tip">After a hand against River Rat, choose <strong>What it was thinking</strong> to see the moves it considered and how often it would play each one.</p>
+  <p class="tip">After a hand against RiverRat, choose <strong>What it was thinking</strong> to see the moves it considered and how often it would play each one.</p>
 </dialog>
 <dialog id="review" aria-labelledby="thought-title"><form method="dialog"><h2 id="thought-title">What it was thinking</h2><div id="think"></div><button class="act main">Back to the table</button></form></dialog>
 <script type="module" src="./table.js"></script>

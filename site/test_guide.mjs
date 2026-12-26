@@ -15,6 +15,8 @@ try {
     await page.waitForSelector("#guide[open]");
     await guide.locator(".dismiss").click();
     await page.waitForFunction(() => location.hash === "");
+    await page.locator("#who").click();
+    assert.deepEqual(await page.locator("#list b").allTextContents(), ["RiverRatHeads-up", "Tournament", "Practice"]);
     const link = page.locator("#pick .guide-open");
     const box = await link.boundingBox();
     assert(box && box.y >= 0 && box.y + box.height <= height);
@@ -34,8 +36,8 @@ try {
     await page.keyboard.press("Escape");
     assert(await page.locator('#count input[value="4"]').isChecked());
     await page.locator('#count input[value="2"]').check();
-    // Exercise both the real house engine and the quick local test opponent.
-    const name = width === 390 ? "Balanced G4" : "The Station";
+    // Check the guide over both types of multi-seat table.
+    const name = width === 390 ? "Tournament" : "Practice";
     await page.locator("#list [data-player]").filter({hasText: name}).click();
     await page.waitForSelector("#acts button", {timeout: 45000});
     const actions = await page.locator("#acts").innerText();

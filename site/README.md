@@ -1,4 +1,4 @@
-# Model card and playground
+# RiverRat in the browser
 
 The [model card](https://phyous.github.io/river-rat-poker/) and [playground](https://phyous.github.io/river-rat-poker/play.html) are static files in [public](public/). The site runs directly from this folder. A GitHub Pages workflow publishes it from the main branch.
 
@@ -6,9 +6,9 @@ The [model card](https://phyous.github.io/river-rat-poker/) and [playground](htt
 
 From this directory, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` and visit [the local site](http://127.0.0.1:8000/). You need a modern browser with WebAssembly SIMD and gzip decompression. No account or game server is required.
 
-Select **Play a hand** to start Population. Choose **Playground** for the full menu. Balanced supports two to six players. Specialist can take a minute per decision on a single thread. Saved hands and scores stay in this browser under the site's origin. Slumbot is an external link to a separate site.
+Opening the playground seats you across from RiverRat. Each player starts with 20,000 chips and the blinds are 50 and 100. It runs on your device. A difficult decision can take a minute. The browser saves hands and scores locally. The table menu also offers tournament and practice games for two to six players.
 
-The [manifest](public/engine/manifest.json) lists the compiled engines and network weights. The default for tournaments is G4. The [Population build instructions](../engine/population/README.md) explain how to update both WebAssembly variants. Standard GitHub Pages runs the single-threaded variant.
+The [manifest](public/engine/manifest.json) identifies the heads-up player as `final1`. It downloads about 23 MB of compressed WebAssembly and network weights. GitHub Pages runs the single-threaded build. Common opening decisions are precomputed, and the engine solves later decisions during play. The [opening example test](test_specialist.mjs) uses the same files as the playground.
 
 ## Check the site
 
