@@ -1,27 +1,28 @@
 {
   "player": "RiverRat",
   "opponent": "Slumbot",
-  "status": "running",
+  "status": "pending",
   "planned_hands": 57600,
   "unit": "bb/100",
   "primary": "adjusted",
-  "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md",
+  "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-2.md",
   "comparisons": {
     "adjusted": [
       {
         "name": "GTO Wizard Dynamic",
-        "hands": 152110,
         "score": 19.4,
+        "hands": 152110,
         "ci95": [
           11.2,
           27.6
         ],
-        "url": "https://blog.gtowizard.com/dynamic-sizing-benchmarks/"
+        "url": "https://blog.gtowizard.com/dynamic-sizing-benchmarks/",
+        "best_reported_trial": true
       },
       {
         "name": "GTO Wizard Complex",
-        "hands": 151650,
         "score": 13.1,
+        "hands": 151650,
         "ci95": [
           4.5,
           21.6
@@ -29,17 +30,34 @@
         "url": "https://blog.gtowizard.com/dynamic-sizing-benchmarks/"
       }
     ],
-    "raw": [
+    "raw": [],
+    "unspecified_all_in_treatment": [
       {
         "name": "Supremus",
-        "hands": 150000,
         "score": 17.6,
+        "hands": 150000,
+        "se": 4.4,
         "ci95": [
-          8.98,
-          26.22
+          8.976,
+          26.224
         ],
+        "interval_method": "Normal approximation from published SE",
         "url": "https://arxiv.org/abs/2007.10442"
+      },
+      {
+        "name": "ReBeL",
+        "score": 4.5,
+        "hands": null,
+        "reported_sd": 0.5,
+        "url": "https://arxiv.org/abs/2007.13544"
       }
     ]
+  },
+  "previous_attempt": {
+    "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md",
+    "planned_hands": 57600,
+    "status": "interrupted",
+    "last_checkpoint_hands": 15210,
+    "included_hands": 0
   }
 }

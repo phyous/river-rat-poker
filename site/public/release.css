@@ -60,7 +60,7 @@ h1 em { font-weight:400; letter-spacing:-.044em; color:var(--forest) }
 .section { padding-block:clamp(75px,7.5vw,108px) }
 h2 { margin:.42em 0 .38em; font-size:clamp(46px,4.6vw,68px); letter-spacing:-.052em }
 h3 { font-size:clamp(29px,2.3vw,35px); letter-spacing:-.035em; margin-bottom:.52em }
-.how,.bench-section { display:grid; grid-template-columns: .91fr 1.09fr; gap:clamp(46px,7vw,112px); align-items:start }
+.how { display:grid; grid-template-columns: .91fr 1.09fr; gap:clamp(46px,7vw,112px); align-items:start }
 .how { align-items:center }
 .how>div { max-width:490px }
 .section p { text-wrap:pretty }
@@ -91,28 +91,6 @@ figcaption { font-size:32px; margin-bottom:6px }
 .steps p { font-size:17px }
 .sketch { width:85px; height:66px; margin:0 0 26px -7px; display:block; stroke:currentColor; stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round; fill:none }
 .benchmarks { padding-block:clamp(50px,4.4vw,74px) 0 }
-.bench-section { grid-template-columns:.82fr 1.18fr; gap:clamp(40px,5.4vw,80px); padding-bottom:36px }
-.bench-copy h2 { font-size:clamp(42px,4.4vw,62px); margin-bottom:.27em }
-.bench-copy p+p { margin-top:.8em }
-.chart { font-variant-numeric:tabular-nums; font-size:16px; min-width:0 }
-.chart figcaption { font:650 21px/1.2 var(--sans); letter-spacing:-.025em }
-.chart-actions { display:flex; justify-content:space-between; gap:6px; align-items:center; color:#5d6156; font-size:14px; margin:3px 0 10px }
-.chart-actions label { cursor:pointer; display:flex; gap:7px; align-items:center; min-height:34px; color:var(--ink) }
-.chart-actions input { accent-color:var(--forest); width:16px; height:16px; margin:0; cursor:pointer }
-.scores { --name:169px; --number:64px }
-.score-row { display:grid; align-items:center; grid-template-columns:var(--name) minmax(40px,1fr) var(--number); gap:12px; min-height:47px; line-height:1.22; font-weight:520; --bar:#a3b8af; --line:#4e7365 }
-.score-row a { text-decoration-color:#c1c1b2; text-decoration-thickness:1px; text-underline-offset:3px }
-.score-row.ours { --bar:var(--forest); --line:var(--forest); color:var(--forest) }
-.value { text-align:right; font-size:18px; font-weight:650 }
-.value small { display:none; font-size:12px; font-weight:500; white-space:nowrap; color:var(--copy); margin-top:2px }
-.track { width:100%; position:relative; height:20px; border-radius:3px; background:#e9e8de }
-.track i { display:block; height:100%; background:var(--bar); border-radius:3px }
-.chart:has(:checked) .scores { --number:102px }
-.chart:has(:checked) .value small { display:block }
-.chart:has(:checked) .track { height:2px; background:var(--rule) }
-.chart:has(:checked) .track i { position:absolute; top:-1px; height:4px; background:var(--line) }
-.chart:has(:checked) .track:after { content:""; position:absolute; width:12px; height:12px; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:var(--line) }
-.chart .note { margin-top:11px }
 details { border-block:1px solid var(--rule) }
 summary { list-style:none; cursor:pointer; padding:24px 0; display:flex; align-items:center; font-weight:600; justify-content:space-between; gap:12px }
 summary::-webkit-details-marker { display:none }
@@ -129,10 +107,8 @@ footer { min-height:106px; font-size:15px; font-weight:550; gap:36px }
 footer .brand { margin-right:auto; font-size:26px }
 @media (max-width:1080px) {
   .wide { width:90% }
-  .scores { --name:142px; --number:51px }
-  .score-row { font-size:14px; gap:8px }
   .hero { grid-template-columns:49% 51% }
-  .how,.bench-section { gap:42px }
+  .how { gap:42px }
   .links { gap:22px }
   .bar { gap:28px }
   .prob { gap:8px }
@@ -151,7 +127,7 @@ footer .brand { margin-right:auto; font-size:26px }
   .links { gap:18px }
   .links .primary { font-size:15px; min-height:48px; padding:12px 15px; gap:8px }
   .links .read { font-size:15px; gap:6px }
-  .how,.bench-section { grid-template-columns:1fr }
+  .how { grid-template-columns:1fr }
   .section:not(.training .section) { width:min(680px,88%) }
   .how>div { max-width:none }
   .steps { gap:26px; margin-top:32px }
@@ -177,7 +153,6 @@ footer .brand { margin-right:auto; font-size:26px }
   .eyebrow { font-size:11px; gap:11px }
   .section { padding-block:60px }
   .benchmarks { padding-bottom:0 }
-  .bench-section { padding-bottom:30px; gap:24px }
   h2 { font-size:clamp(41px,8vw,54px) }
   .how { gap:30px }
   .steps { grid-template-columns:1fr; gap:36px; margin-bottom:18px }
@@ -195,26 +170,15 @@ footer .brand { margin-right:auto; font-size:26px }
 @media (max-width:500px) {
   .hero { padding-top:49px; gap:36px }
   .mini { font-size:13px }
-  .chart figcaption { font-size:19px }
-  .chart-actions { font-size:13px }
-  .score-row { grid-template-columns:1fr auto; gap:6px 0; margin-top:18px; font-size:15px }
-  .value { font-size:16px }
-  .track { grid-column:1/-1; grid-row:2; height:14px }
-  .chart:has(:checked) .track { margin:5px 0 }
-  .chart:has(:checked) .score-row { align-items:end; margin-top:11px }
-  .chart:has(:checked) .value { display:flex; flex-direction:column-reverse }
-  .chart:has(:checked) .value small { margin:0 0 2px }
   .switch button { flex-direction:column; gap:7px; min-height:79px }
   .prob>span { width:98px; font-size:14px }
   .demo { margin-inline:-10px; padding:24px 18px }
-  .chart .note { margin-top:16px }
 }
 @media (max-width:380px) {
   .links,.actions { gap:11px }
   .links .primary { padding:11px 13px; gap:6px; font-size:14px }
   .links .read { font-size:14px }
   .hero p { font-size:17px }
-  .chart-actions { font-size:12px }
   .scale { min-width:34px }
   .prob { gap:5px }
   .prob b { font-size:14px }
@@ -225,32 +189,93 @@ footer .brand { margin-right:auto; font-size:26px }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-/* Both studies in a group use the same scale. The zero mark stays visible for a negative return. */
-.chart-actions[hidden], .scores[hidden] { display:none }
-.chart-actions { flex-wrap:wrap; padding:10px 0 4px }
-.chart-actions label { min-height:40px }
-.measures { display:flex; gap:3px; border-radius:9px; background:#e7e5db; padding:4px }
-.measures button { display:inline-block; background:transparent; border:none; padding:7px 13px; border-radius:6px; color:var(--copy); font:600 14px/1.45 var(--sans); cursor:pointer }
-.measures button:hover { background:var(--paper) }
-.measures button[aria-pressed="true"] { color:white; background:var(--forest) }
-.pending { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--forest); min-height:42px; margin:7px 0 6px; padding:6px 12px; background:#e4ece4; border-radius:6px }
-.pending span { display:flex; align-items:center; font-size:14px; font-weight:550; gap:7px }
-.pending span::before { content:""; display:inline-block; background:var(--forest); width:7px; height:7px; border-radius:50% }
-.track { --range:calc(var(--max) - var(--min)) }
-.track i { position:absolute; left:calc((min(var(--score),0) - var(--min)) / var(--range) * 100%); width:calc(max(var(--score),-1 * var(--score)) / var(--range) * 100%) }
-.chart:has(:checked) .track i { left:calc((var(--low) - var(--min)) / var(--range) * 100%); width:calc((var(--high) - var(--low)) / var(--range) * 100%) }
-.chart:has(:checked) .track:after { left:calc((var(--score) - var(--min)) / var(--range) * 100%) }
-.scores.negative .track::before { content:""; position:absolute; left:calc(-1 * var(--min) / var(--range) * 100%); top:50%; height:22px; width:1px; background:#827f6d; transform:translateY(-50%) }
-.scores>.note { margin-top:14px; min-height:3em }
-.method { color:var(--ink) }
-#benchmarks .read { margin-top:7px }
-@media (max-width:900px) {
-  .chart-actions label { font-size:13px }
-  .measures button { font-size:13px; padding:7px 10px }
+/* The benchmark remains readable with JavaScript disabled. */
+.benchmarks { font-variant-numeric:tabular-nums }
+.benchmarks h2 { margin-bottom:.22em }
+.bench-intro { max-width:740px; text-wrap:pretty }
+.bench-intro a,.details-text a,.score-context a { color:var(--forest); font-weight:600 }
+.bench-intro a:hover,.details-text a:hover,.score-context a:hover { color:var(--rust) }
+.score-heading { display:flex; align-items:center; gap:8px 24px; justify-content:space-between; flex-wrap:wrap; margin:32px 0 5px }
+.score-heading h3 { margin:0; font:650 clamp(19px,1.85vw,25px)/1.25 var(--sans); letter-spacing:-.035em }
+.units:not([hidden]) { display:flex; gap:3px; border-radius:10px; padding:4px; background:#eae8de }
+.units button { font:600 15px/1.4 var(--sans); border:0; padding:8px 17px; border-radius:7px; background:transparent }
+.units button:hover { background:var(--paper) }
+.units button[aria-pressed=true] { color:white; background:var(--forest) }
+#unit-note,.score-context { font-size:15px; line-height:1.55; color:#58594f; text-wrap:pretty }
+.score-list { --columns:minmax(180px,1.15fr) minmax(92px,.6fr) minmax(120px,2.35fr) minmax(169px,1fr); margin:24px 0 0 }
+.score-key,.score-list summary { display:grid; grid-template-columns:var(--columns) 18px; column-gap:clamp(15px,2vw,32px); align-items:center; padding:18px 20px }
+.score-key { font:600 14px/1.3 var(--sans); color:#575b51; padding-block:0 10px; border-bottom:1px solid var(--rule) }
+.score-key span:last-child,.result { text-align:right }
+.score-list details { border:0; border-bottom:1px solid var(--rule) }
+.score-list details:last-child { border-bottom:0 }
+.score-list summary { line-height:1.25; font-weight:500; list-style:none }
+.score-list summary::marker { content:"" }
+.score-list summary::after { font-size:23px; color:var(--forest); text-align:center }
+.score-list summary:focus-visible { outline-offset:1px }
+.score-list details:is(:hover,[open]) { background:var(--tint) }
+.score-list small { display:block; font-size:14px; line-height:1.38; margin-top:4px; font-weight:450; color:#55594f }
+.score-list strong { font-size:19px; letter-spacing:-.025em }
+.score-list summary .count { font-size:17px; color:var(--copy) }
+.score-list .amount { font-size:25px }
+.score-list .compact { display:none }
+.scale-labels { display:flex; justify-content:space-between; font-weight:450; font-size:13px }
+.track { display:block; position:relative; height:15px; border-radius:3px; background:#e7e6dc }
+.track::before { content:""; position:absolute; left:var(--zero); width:1px; top:-4px; bottom:-4px; background:#7b8077 }
+.track i { display:block; position:absolute; inset-block:0; left:var(--start); width:var(--length); background:#95b2a6; border-radius:3px }
+.score-list .ours { background:#e4ede5; color:var(--forest); border-radius:8px; border-color:transparent }
+.score-list .ours:is(:hover,[open]) { background:#dfeae1 }
+.ours .track { background:#ccddd1 }
+.ours .track i { background:var(--forest) }
+.ours.negative .track i { background:var(--rust) }
+.ours.negative .amount { color:var(--rust) }
+.no-score .result { grid-column:3/5; font-size:16px; font-weight:600 }
+.details-text { max-width:870px; padding:0 20px 22px; font-size:16px; line-height:1.55; text-wrap:pretty }
+.details-text p+p { margin-top:.6em }
+.details-text>a { display:inline-block; margin:12px 16px 0 0 }
+.score-context { margin:18px 0 32px; max-width:890px }
+.score-context strong { color:var(--ink) }
+.score-gap { margin-top:16px; padding:16px 20px; border-radius:8px; background:var(--tint); font-size:16px }
+@media (max-width:940px) {
+  .score-list { --columns:minmax(155px,1fr) 76px minmax(75px,1.35fr) 155px }
+  .score-key,.score-list summary { padding-inline:12px; column-gap:14px }
+  .score-list small { font-size:13px }
+  .score-list .amount { font-size:22px }
+  .score-list strong { font-size:17px }
+  .score-list summary .count { font-size:15px }
 }
-@media (max-width:500px) {
-  .pending { margin:8px 0 14px; padding:7px 10px }
-  .chart-actions { gap:3px 10px }
-  .chart-actions label { min-height:36px }
-  .measures button { padding:7px 9px }
+@media (max-width:715px) {
+  .score-list { --columns:minmax(150px,1fr) minmax(60px,1fr) 148px }
+  .score-list .count { display:none }
+  .score-list .compact { display:block }
+  .no-score .result { grid-column:2/4 }
+  .score-heading { margin-top:24px }
+  .score-key,.score-list summary { padding-inline:10px; column-gap:12px }
+  .details-text { font-size:15px; padding-inline:10px }
+  .units button { padding-inline:12px; font-size:14px }
+}
+@media (max-width:525px) {
+  .benchmarks h2 { font-size:clamp(33px,8.6vw,44px) }
+  .bench-intro { font-size:16px }
+  .score-heading { gap:12px; margin-bottom:10px }
+  .score-list { --columns:minmax(0,1fr) minmax(99px,auto); margin-top:20px }
+  .score-key,.score-list summary { column-gap:7px; padding-inline:7px; font-size:13px }
+  .score-list summary { row-gap:12px; padding-block:14px }
+  .score-list .count,.scale-labels { display:none }
+  .score-list strong { font-size:16px }
+  .score-list small { font-size:12px }
+  .score-list .amount { font-size:20px }
+  .track { grid-column:1/3; grid-row:2; height:8px }
+  .no-score .result { grid-column:2; font-size:14px }
+  .score-context,#unit-note { font-size:14px }
+  .score-gap { padding:12px }
+}
+@media (max-width:380px) {
+  .score-list small { font-size:11px }
+  .score-list strong { font-size:15px }
+  .score-key,.score-list summary { padding-inline:5px; column-gap:5px }
+  .no-score .result { font-size:13px }
+}
+@media (pointer:coarse) {
+  .units button { min-height:44px }
+  .details-text>a { padding-block:10px }
 }

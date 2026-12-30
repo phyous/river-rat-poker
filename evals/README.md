@@ -1,33 +1,28 @@
-# RiverRat against Slumbot
+# Poker AIs vs. Slumbot
 
-RiverRat is playing a fixed match of **57,600 hands** against Slumbot. We’ll publish the result after the audit.
+RiverRat’s new match covers **57,600 fresh hands**. We will publish a score once we verify the entire match.
 
-Read the [preregistered plan](slumbot-plan.md) and the [machine-readable summary](slumbot.json). We set the strategy, sample size, scoring method and stopping rules before the first deal. RiverRat uses patterns learned from earlier Slumbot games. This measures performance against a familiar opponent.
+[Slumbot](https://www.slumbot.com/) is a public poker bot that won the 2018 Annual Computer Poker Competition. Each team played it separately. RiverRat studied Slumbot’s past bets. The browser [playground](https://phyous.github.io/river-rat-poker/play.html) runs a shorter search than the research engine and has no separate measured win rate.
 
-## Match setup
+## Match record
 
-The match uses 48 sessions of 1,200 hands. Each player starts each hand with 20,000 chips at blinds of 50 and 100. The seats alternate. RiverRat’s main score averages over every legal way to finish the board after a called all-in before the river. All other hands keep the actual payout. We’ll also report the raw result.
+The [first attempt](slumbot-plan.md) ended without a completion record. Its last periodic checkpoints covered 15,210 of 57,600 scheduled hands. We withheld that score and excluded every hand from the [new match](slumbot-plan-2.md). See the [machine-readable summary](slumbot.json).
 
-Each entry below comes from its own published study. Scores are big blinds won per 100 hands. The adjusted and raw results use separate tables so you can compare like with like.
+The new match uses 48 sessions of 1,200 hands. Players alternate seats and start each hand with 20,000 chips at blinds of 50 and 100. There is no rake. The main score averages the net payout across every legal way to finish a called all-in before the river. Other hands keep their actual payouts. The raw return counts chips as dealt.
 
 ## Published comparisons
 
-### All-in adjusted
+The unit is big blinds per 100 hands (bb/100). Divide milli-big-blinds per game by ten to get bb/100. At RiverRat’s table one big blind equals 100 chips. The leaderboard’s chip view applies that stake to every rate.
 
-| Player | Hands | bb/100 | Approximate 95% interval |
-|---|---:|---:|---:|
-| [GTO Wizard Dynamic](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 152,110 | +19.4 | +11.2 to +27.6 |
-| [GTO Wizard Complex](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 151,650 | +13.1 | +4.5 to +21.6 |
+| Engine | Hands | bb/100 | Uncertainty | All-in treatment |
+|---|---:|---:|---|---|
+| [GTO Wizard Dynamic](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 152,110 | +19.4 | 95% interval +11.2 to +27.6 | Adjusted |
+| [GTO Wizard Complex](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 151,650 | +13.1 | 95% interval +4.5 to +21.6 | Adjusted |
+| [Supremus](https://arxiv.org/abs/2007.10442) | 150,000 | +17.6 | Approximate 95% interval +9.0 to +26.2 | Unspecified |
+| [ReBeL](https://arxiv.org/abs/2007.13544) | Unstated | +4.5 | ±0.5, one standard deviation | Unspecified |
 
-### Raw
+- [Dynamic](https://blog.gtowizard.com/content/2026/03/image-379.png) and [Complex](https://blog.gtowizard.com/content/2026/03/image-377.png) are two GTO Wizard configurations. The leaderboard uses Dynamic, the best reported trial under a seven-second move limit. Selection can inflate an estimate.
+- [Supremus, section 4.4](https://arxiv.org/pdf/2007.10442#page=8) reports 2,637,277 chips in 150,000 hands and 176 ± 44 milli-big-blinds per game. The paper defines ± as a standard error. We estimated the interval using 17.6 ± 1.96 × 4.4. The authors explain the adjustment for another match and leave the method here unclear.
+- [ReBeL, Table 1](https://arxiv.org/pdf/2007.13544#page=9) gives 45 ± 5 milli-big-blinds per game and labels the spread one standard deviation. The 7,500 hands elsewhere in the paper refer to a human opponent.
 
-| Player | Hands | bb/100 | Approximate 95% interval |
-|---|---:|---:|---:|
-| [Supremus](https://arxiv.org/abs/2007.10442) | 150,000 | +17.6 | +8.98 to +26.22 |
-
-Each player faced Slumbot in a separate match. Preparation, opponent versions, dates, thinking time and scoring details may differ. No pair of players in these comparisons played each other.
-
-- GTO Wizard’s [Dynamic](https://blog.gtowizard.com/content/2026/03/image-379.png) and [Complex](https://blog.gtowizard.com/content/2026/03/image-377.png) graphs give exact hand counts. We use the rounded scores and intervals from the [benchmark report](https://blog.gtowizard.com/dynamic-sizing-benchmarks/). The graphs label the scores as all-in adjusted. Dynamic was the best trial in the report.
-- [Supremus, section 4.4](https://arxiv.org/abs/2007.10442) reports 2,637,277 chips won in 150,000 hands. The paper gives 176 ± 44 milli-big-blinds per game. Taking 44 as the standard error gives an approximate 95% interval of 17.6 ± 1.96 × 4.4 bb/100.
-
-The benchmark uses the native research engine. The [playground](https://phyous.github.io/river-rat-poker/play.html) runs RiverRat in your browser. Its win rate has not been measured separately.
+Preparation, match dates, service versions, time limits and scoring can vary. These averages describe results against Slumbot. They cannot establish who would win a direct match.

@@ -33,63 +33,57 @@ try {
       assert.deepEqual(await page.locator(".prob b").allTextContents(), expected);
       assert.equal(await page.locator(".switch [aria-pressed=true]").count(), 1);
     }
-    const boards = {
-  "adjusted": [
-    {
-      "name": "GTO Wizard Dynamic",
-      "score": 19.4,
-      "label": "+19.4",
-      "ci": "+11.2 to +27.6"
-    },
-    {
-      "name": "GTO Wizard Complex",
-      "score": 13.1,
-      "label": "+13.1",
-      "ci": "+4.5 to +21.6"
+    const list = page.locator(".score-list");
+    const rows = list.locator("details");
+    assert.equal(await rows.count(), 4);
+    assert.equal(await list.locator(".ours").count(), 1);
+    assert.equal(await page.locator(".ours summary strong").first().textContent(), "RiverRat");
+    assert.doesNotMatch(await page.locator("#benchmarks").innerText(), /sample score|match in progress/i);
+    assert.equal(await page.locator('a[href$="slumbot-plan-2.md"]').count(), 1);
+    const data = {wizard: [19.4,11.2,27.6], supremus: [17.6,9,26.2], rebel: [4.5,0.5]};
+    const values = await list.locator(".amount span").evaluateAll(xs => xs.map(x => +x.dataset.bb));
+    assert.deepEqual([...values].sort((a,b) => b-a), values);
+    const noScore = await list.locator(".no-score").count();
+    assert.equal(values.length, 4-noScore);
+    if (noScore) {
+      assert.equal(await rows.last().getAttribute("data-player"), "our");
+      assert.ok(await rows.last().locator(".result").innerText().then(x => ["No verified score","Score withheld"].includes(x)));
+      assert.equal(await rows.last().locator(".amount,.track").count(), 0);
+    } else {
+      assert.ok(await page.locator(".score-gap").isVisible());
+      assert.match(await page.locator(".ours .details-text").textContent(), /raw return/);
     }
-  ],
-  "raw": [
-    {
-      "name": "Supremus",
-      "score": 17.6,
-      "label": "+17.6",
-      "ci": "+8.98 to +26.22"
-    }
-  ]
-};
-    const pending = "Match in progress";
-    for (const key of ["adjusted", "raw", "adjusted"]) {
-      await page.locator('[data-measure="' + key + '"]').click();
-      const panel = page.locator('[data-results="' + key + '"]');
-      assert.equal(await page.locator(".measures [aria-pressed=true]").count(), 1);
-      assert.equal(await page.locator(".scores:visible").count(), 1);
-      assert.ok(await panel.isVisible());
-      if (pending) assert.equal(await panel.locator(".pending span").innerText(), pending);
-      else assert.equal(await panel.locator(".pending").count(), 0);
-      assert.equal(await panel.locator(".score-row strong, .pending strong").count(), 1);
-      assert.equal(await panel.locator(".score-row strong, .pending strong").innerText(), "RiverRat");
-      assert.deepEqual(await panel.locator(".score-row :is(a,strong)").allTextContents(), boards[key].map(i => i.name));
-      const interval = page.locator("#intervals");
-      await interval.uncheck();
-      for (const [i, row] of (await panel.locator(".score-row").all()).entries()) {
-        assert.equal(await row.locator(".value").innerText(), boards[key][i].label);
-        const { ratio, span } = await row.locator(".track i").evaluate(el => ({
-          ratio: el.getBoundingClientRect().width / el.parentNode.getBoundingClientRect().width,
-          span: +getComputedStyle(el).getPropertyValue("--max") - +getComputedStyle(el).getPropertyValue("--min")
-        }));
-        assert.ok(Math.abs(ratio - Math.abs(boards[key][i].score) / span) < .001);
-      }
-      await interval.check();
-      assert.deepEqual(await panel.locator(".value small:visible").allTextContents(), boards[key].map(i => i.ci));
-      for (const row of await panel.locator(".track").all()) {
-        assert.ok(await row.evaluate(el => {
-          const r = el.getBoundingClientRect(), v = el.querySelector("i").getBoundingClientRect();
-          return v.width > 0 && v.left >= r.left - .1 && v.right <= r.right + .1;
-        }));
+    const extremes = await list.locator(".scale-labels span").evaluateAll(xs => xs.map(x => +x.dataset.bb));
+    for (const key of ["chips","bb"]) {
+      await page.locator('[data-unit="' + key + '"]').click();
+      assert.equal(await page.locator(".units [aria-pressed=true]").count(), 1);
+      for (const row of await rows.all()) {
+        const id = await row.getAttribute("data-player");
+        const nums = await row.locator(".result [data-bb]").evaluateAll(xs => xs.map(el => ({
+          val: +el.dataset.bb, shown: Number(el.textContent.replaceAll(",","").replace("−","-"))
+        })));
+        if (data[id]) assert.deepEqual(nums.map(n => n.val), data[id]);
+        for (const n of nums) {
+          assert.ok(Math.abs(n.val * (key === "chips" ? 100 : 1)-n.shown) < (key === "chips" ? .501 : .051));
+        }
+        if (!nums.length) continue;
+        const ratio = await row.locator(".track i").evaluate(el => {
+          const a = el.getBoundingClientRect(), b = el.parentElement.getBoundingClientRect();
+          if (b.width <= 0 || a.left < b.left-.1 || a.right > b.right+.1) throw Error("Score outside bar");
+          return a.width / b.width;
+        });
+        assert.ok(Math.abs(ratio - Math.abs(nums[0].val)/(extremes[1]-extremes[0])) < .001);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     }
-    await page.locator("summary").click();
+    for (const row of await rows.all()) {
+      await row.locator("summary").click();
+      assert.ok(await row.locator(".details-text").isVisible());
+      assert.ok(await row.locator('a[href^="https://"]').count() >= 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      await row.locator("summary").click();
+    }
+    await page.locator(".reading summary").click();
     assert.ok(await page.locator("details .prose").isVisible());
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(failures, []);

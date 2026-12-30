@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" as="font" href="./assets/newsreader.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./release.css?v=play-3">
-  <script src="./release.js?v=headsup-2" defer></script>
+  <link rel="stylesheet" href="./release.css?v=results-4">
+  <script src="./release.js?v=results-4" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#overview">Skip to content</a>
@@ -57,57 +57,87 @@
   </section>
   <div class="divider wide" aria-hidden="true"><svg><use href="#spade"/></svg><svg><use href="#heart"/></svg><svg><use href="#club"/></svg><svg><use href="#diamond"/></svg></div>
   <section id="benchmarks" class="wide section benchmarks">
-    <div class="bench-section">
-      <div class="bench-copy">
-        <div class="eyebrow">Benchmarks</div>
-        <h2>Against Slumbot</h2>
-        <p>RiverRat is playing <strong>57,600 hands</strong> against Slumbot. We fixed the strategy and scoring rules before the first deal.</p>
-        <p>We’ll post the score after checking every hand. In the meantime, explore how other poker AIs performed against the same opponent.</p>
-        <a class="read" href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md">Read the match plan <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <div class="eyebrow">Benchmark · Heads-up hold’em</div>
+    <h2>Poker AIs vs. Slumbot</h2>
+    <p class="bench-intro"><a href="https://www.slumbot.com/">Slumbot</a> won the 2018 Annual Computer Poker Competition. Anyone can play it online, so teams can test their poker AIs against the same opponent.</p>
+    <div class="score-heading">
+      <h3>Average gain per 100 hands</h3>
+      <div class="units" role="group" aria-label="Score units" hidden>
+        <button type="button" data-unit="bb" aria-pressed="true">Big blinds</button>
+        <button type="button" data-unit="chips" aria-pressed="false">Chips</button>
       </div>
-      <figure class="chart" aria-labelledby="chart-title">
-        <figcaption id="chart-title">Big blinds won per 100 hands</figcaption>
-        <div class="chart-actions" hidden>
-          <div class="measures" role="group" aria-label="Scoring method">
-            <button type="button" data-measure="adjusted" aria-pressed="true" aria-controls="adjusted">All-in adjusted</button>
-            <button type="button" data-measure="raw" aria-pressed="false" aria-controls="raw">Raw</button>
-          </div>
-          <label><input id="intervals" type="checkbox"> 95% intervals</label>
-        </div>
-        <div aria-live="polite" aria-atomic="true">
-          <div class="scores" id="adjusted" data-results="adjusted" style="--min:0;--max:30">
-            <div class="pending"><strong>RiverRat</strong><span>Match in progress</span></div>
-            <div class="score-row" style="--score:19.4;--low:11.2;--high:27.6">
-              <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Dynamic</a>
-              <span class="track" aria-hidden="true"><i></i></span>
-              <span class="value">+19.4<small>+11.2 to +27.6</small></span>
-            </div>
-            <div class="score-row" style="--score:13.1;--low:4.5;--high:21.6">
-              <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Complex</a>
-              <span class="track" aria-hidden="true"><i></i></span>
-              <span class="value">+13.1<small>+4.5 to +21.6</small></span>
-            </div>
-            <p class="note"><strong class="method">The all-in adjustment</strong> averages the possible payouts when a player calls an all-in before the river. That reduces the effect of luck in those hands.</p>
-          </div>
-          <div class="scores" id="raw" data-results="raw" style="--min:0;--max:30">
-            <div class="pending"><strong>RiverRat</strong><span>Match in progress</span></div>
-            <div class="score-row" style="--score:17.6;--low:8.98;--high:26.22">
-              <a href="https://arxiv.org/abs/2007.10442">Supremus</a>
-              <span class="track" aria-hidden="true"><i></i></span>
-              <span class="value">+17.6<small>+8.98 to +26.22</small></span>
-            </div>
-            <p class="note"><strong class="method">Raw scores</strong> count the chips each player actually won or lost, including the luck of the draw.</p>
-          </div>
-        </div>
-      </figure>
     </div>
-    <details>
-      <summary>What do the scores tell us?</summary>
+    <p id="unit-note" aria-live="polite">One big blind is 100 chips at our table. Higher is better.</p>
+    <div class="score-list" style="--zero:0%">
+      <div class="score-key" aria-hidden="true">
+        <span>Player &amp; scoring</span><span class="count">Hands</span>
+        <span class="scale-labels"><span data-bb="0" data-unsigned>0</span><span data-bb="20" data-unsigned>20</span></span>
+        <span id="unit-label">bb/100</span>
+      </div>
+      <details class="peer" data-player="wizard">
+        <summary>
+          <span><strong>GTO Wizard</strong><small>Dynamic · 2023<br>All-in adjusted<span class="compact">152,110 hands</span></small></span>
+          <span class="count">152,110</span>
+          <span class="track" aria-hidden="true"><i style="--start:0%;--length:97%"></i></span>
+          <span class="result"><strong class="amount"><span data-bb="19.4">+19.4</span></strong><small>95% &nbsp;<span data-bb="11.2">+11.2</span> to <span data-bb="27.6">+27.6</span></small></span>
+        </summary>
+        <div class="details-text">
+              <p>GTO Wizard makes poker training software. Its Dynamic solver chooses bet sizes as it plays. Complex uses a preset menu of sizes.</p>
+              <p>The team reported Dynamic as its best trial under a seven-second move limit. Complex averaged +13.1 bb/100 over 151,650 hands, with a 95% interval of +4.5 to +21.6. Both scores adjust for all-in luck.</p>
+              <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/#benchmarks-against-slumbot">Benchmark report ↗</a>
+              <a href="https://blog.gtowizard.com/content/2026/03/image-379.png">Dynamic graph ↗</a>
+        </div>
+      </details>
+      <details class="peer" data-player="supremus">
+        <summary>
+          <span><strong>Supremus</strong><small>2020<br>Adjustment unclear<span class="compact">150,000 hands</span></small></span>
+          <span class="count">150,000</span>
+          <span class="track" aria-hidden="true"><i style="--start:0%;--length:88%"></i></span>
+          <span class="result"><strong class="amount"><span data-bb="17.6">+17.6</span></strong><small>≈95% &nbsp;<span data-bb="9.0">+9.0</span> to <span data-bb="26.2">+26.2</span></small></span>
+        </summary>
+        <div class="details-text">
+              <p>The researchers reported winning 2,637,277 chips over 150,000 hands. Their paper explains how they adjusted all-ins for a different match and leaves the method for this one unclear.</p>
+              <p>We converted their result to +17.6 bb/100 and used their standard error of 4.4 to estimate a 95% interval.</p>
+              <a href="https://arxiv.org/pdf/2007.10442#page=8">Match results ↗</a>
+              <a href="https://arxiv.org/pdf/2007.10442#page=5">Scoring notes ↗</a>
+        </div>
+      </details>
+      <details class="peer" data-player="rebel">
+        <summary>
+          <span><strong>ReBeL</strong><small>Facebook AI · 2020<br>Adjustment unclear<span class="compact">Hand count unstated</span></small></span>
+          <span class="count">Unstated</span>
+          <span class="track" aria-hidden="true"><i style="--start:0%;--length:22.5%"></i></span>
+          <span class="result"><strong class="amount"><span data-bb="4.5">+4.5</span></strong><small>±<span data-bb="0.5" data-unsigned>0.5</span> &nbsp;·&nbsp; 1 SD</small></span>
+        </summary>
+        <div class="details-text">
+              <p>The authors report an average of +4.5 bb/100 and label the ±0.5 as one standard deviation (SD). They give no 95% interval or hand count for Slumbot.</p>
+              <p>The paper discusses reducing the effect of luck in a human match. It leaves the all-in treatment against Slumbot unclear.</p>
+              <a href="https://arxiv.org/pdf/2007.13544#page=9">Results in Table 1 ↗</a>
+              <a href="https://arxiv.org/pdf/2007.13544#page=8">Match description ↗</a>
+        </div>
+      </details>
+      <details class="ours no-score" data-player="our">
+        <summary>
+          <span><strong>RiverRat</strong><small>Research engine<br>All-in adjusted<span class="compact">57,600 planned</span></small></span>
+          <span class="count">57,600 <small>planned</small></span>
+          <span class="result">No verified score</span>
+        </summary>
+        <div class="details-text">
+              <p>We fixed the strategy and scoring rules before the new 57,600-hand match. We’ll post a score only after verifying every hand.</p>
+              <p>Our first attempt stopped after the last checkpoints recorded 15,210 of 57,600 hands. We excluded every hand from that attempt. The second match uses fresh deals and the same player.</p>
+              <p>RiverRat studied Slumbot’s past bets. The browser game searches fewer possible moves and has no separately measured win rate.</p>
+              <a href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-2.md">New match plan ↗</a>
+              <a href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details ↗</a>
+        </div>
+      </details>
+    </div>
+    <p class="score-context"><strong>Separate matches.</strong> Time limits, Slumbot versions and adjustments for luck can vary. A higher average here doesn’t tell us who would win head to head. Select a player for details and sources.</p>
+    <details class="reading">
+      <summary>How do I read these scores?</summary>
       <div class="prose">
-        <p>The big blind is a forced bet that sets the stakes. A score of +10 bb/100 means the player won ten big blinds every hundred hands on average. Higher is better.</p>
-        <p>The 95% intervals show uncertainty from the finite number of hands in each match. Even a long match can leave the order of two players uncertain.</p>
-        <p>Each engine played Slumbot separately. The matches took place at different times, with different preparation and time limits. RiverRat studied Slumbot’s betting habits, so its edge can change against another opponent.</p>
-        <p>RiverRat searches more possible plays during benchmarking than in the browser. The playground’s win rate hasn’t been measured separately.</p>
+        <p>A big blind is a forced bet that sets the stakes. A score of +10 bb/100 means the player gained ten big blinds every hundred hands on average.</p>
+        <p>When someone calls an all-in before the final card, the remaining cards can swing the payout. RiverRat’s adjusted score averages over every possible way to finish those hands. Its raw score counts the chips that actually changed hands.</p>
+        <p>The 95% intervals show how much uncertainty comes from playing a limited number of hands. Wider intervals mean less precision. ReBeL’s paper reports a different measure, one standard deviation.</p>
         <a class="read" href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details and sources <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
     </details>

@@ -36,14 +36,27 @@ function showHand(key) {
 }
 hands.forEach(hand => hand.addEventListener('click', () => showHand(hand.dataset.hand)))
 
-// Each comparison uses just one scoring method. Preserve both if JavaScript is unavailable.
-const chart = document.querySelector('.chart')
-const measures = chart.querySelectorAll('[data-measure]')
-const panels = chart.querySelectorAll('[data-results]')
-function showMeasure(key) {
-  for (const button of measures) button.setAttribute('aria-pressed', String(button.dataset.measure === key))
-  for (const panel of panels) panel.hidden = panel.dataset.results !== key
+// The big blind is 100 chips at this table. Only the display units change.
+const units = document.querySelector('.units')
+const scores = document.querySelectorAll('[data-bb]')
+function setUnit(unit) {
+  const chips = unit === 'chips'
+  const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: chips ? 0 : 1,
+    minimumFractionDigits: chips ? 0 : 1, signDisplay: 'exceptZero'})
+  for (const button of units.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
+  }
+  for (const value of scores) {
+    const amount = Number(value.dataset.bb) * (chips ? 100 : 1)
+    const text = format.format(amount).replace('-', '−')
+    value.textContent = value.hasAttribute('data-unsigned') ? text.replace(/^\+/, '') : text
+  }
+  document.querySelector('#unit-label').textContent = chips ? 'Chips / 100' : 'bb/100'
+  document.querySelector('#unit-note').textContent = chips
+    ? 'All scores use our table’s 100-chip big blind. Higher is better.'
+    : 'One big blind is 100 chips at our table. Higher is better.'
 }
-for (const button of measures) button.addEventListener('click', () => showMeasure(button.dataset.measure))
-showMeasure('adjusted')
-chart.querySelector('.chart-actions').hidden = false
+for (const button of units.querySelectorAll('button')) {
+  button.addEventListener('click', () => setUnit(button.dataset.unit))
+}
+units.hidden = false
