@@ -103,16 +103,16 @@ figcaption { font-size:32px; margin-bottom:6px }
 .scores { --name:169px; --number:64px }
 .score-row { display:grid; align-items:center; grid-template-columns:var(--name) minmax(40px,1fr) var(--number); gap:12px; min-height:47px; line-height:1.22; font-weight:520; --bar:#a3b8af; --line:#4e7365 }
 .score-row a { text-decoration-color:#c1c1b2; text-decoration-thickness:1px; text-underline-offset:3px }
-.score-row.leader { --bar:var(--forest); --line:var(--forest); color:var(--forest) }
+.score-row.ours { --bar:var(--forest); --line:var(--forest); color:var(--forest) }
 .value { text-align:right; font-size:18px; font-weight:650 }
 .value small { display:none; font-size:12px; font-weight:500; white-space:nowrap; color:var(--copy); margin-top:2px }
 .track { width:100%; position:relative; height:20px; border-radius:3px; background:#e9e8de }
-.track i { display:block; height:100%; width:calc(var(--score) * 4%); background:var(--bar); border-radius:3px }
+.track i { display:block; height:100%; background:var(--bar); border-radius:3px }
 .chart:has(:checked) .scores { --number:102px }
 .chart:has(:checked) .value small { display:block }
 .chart:has(:checked) .track { height:2px; background:var(--rule) }
-.chart:has(:checked) .track i { position:absolute; top:-1px; height:4px; left:calc(var(--low) * 100% / 30); width:calc((var(--high) - var(--low)) * 100% / 30); background:var(--line) }
-.chart:has(:checked) .track:after { content:""; position:absolute; width:12px; height:12px; top:50%; left:calc(var(--score) * 100% / 30); transform:translate(-50%,-50%); border-radius:50%; background:var(--line) }
+.chart:has(:checked) .track i { position:absolute; top:-1px; height:4px; background:var(--line) }
+.chart:has(:checked) .track:after { content:""; position:absolute; width:12px; height:12px; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:var(--line) }
 .chart .note { margin-top:11px }
 details { border-block:1px solid var(--rule) }
 summary { list-style:none; cursor:pointer; padding:24px 0; display:flex; align-items:center; font-weight:600; justify-content:space-between; gap:12px }
@@ -225,3 +225,33 @@ footer .brand { margin-right:auto; font-size:26px }
   footer { flex-wrap:wrap; gap:12px; font-size:13px }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Both studies in a group use the same scale. The zero mark stays visible for a negative return. */
+.chart-actions[hidden], .scores[hidden] { display:none }
+.chart-actions { flex-wrap:wrap; padding:10px 0 4px }
+.chart-actions label { min-height:40px }
+.measures { display:flex; gap:3px; border-radius:9px; background:#e7e5db; padding:4px }
+.measures button { display:inline-block; background:transparent; border:none; padding:7px 13px; border-radius:6px; color:var(--copy); font:600 14px/1.45 var(--sans); cursor:pointer }
+.measures button:hover { background:var(--paper) }
+.measures button[aria-pressed="true"] { color:white; background:var(--forest) }
+.pending { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--forest); min-height:42px; margin:7px 0 6px; padding:6px 12px; background:#e4ece4; border-radius:6px }
+.pending span { display:flex; align-items:center; font-size:14px; font-weight:550; gap:7px }
+.pending span::before { content:""; display:inline-block; background:var(--forest); width:7px; height:7px; border-radius:50% }
+.track { --range:calc(var(--max) - var(--min)) }
+.track i { position:absolute; left:calc((min(var(--score),0) - var(--min)) / var(--range) * 100%); width:calc(max(var(--score),-1 * var(--score)) / var(--range) * 100%) }
+.chart:has(:checked) .track i { left:calc((var(--low) - var(--min)) / var(--range) * 100%); width:calc((var(--high) - var(--low)) / var(--range) * 100%) }
+.chart:has(:checked) .track:after { left:calc((var(--score) - var(--min)) / var(--range) * 100%) }
+.scores.negative .track::before { content:""; position:absolute; left:calc(-1 * var(--min) / var(--range) * 100%); top:50%; height:22px; width:1px; background:#827f6d; transform:translateY(-50%) }
+.scores>.note { margin-top:14px; min-height:3em }
+.method { color:var(--ink) }
+#benchmarks .read { margin-top:7px }
+@media (max-width:900px) {
+  .chart-actions label { font-size:13px }
+  .measures button { font-size:13px; padding:7px 10px }
+}
+@media (max-width:500px) {
+  .pending { margin:8px 0 14px; padding:7px 10px }
+  .chart-actions { gap:3px 10px }
+  .chart-actions label { min-height:36px }
+  .measures button { padding:7px 9px }
+}

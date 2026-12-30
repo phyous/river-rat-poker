@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8f1">
   <title>RiverRat · Heads-up poker AI</title>
-  <meta name="description" content="Play RiverRat, a specialist in one-on-one Texas hold’em. See its 100,000-hand result against Slumbot and compare it with other poker AIs.">
+  <meta name="description" content="Play RiverRat in your browser. See how it compares with other poker AIs against Slumbot.">
   <link rel="canonical" href="https://phyous.github.io/river-rat-poker/">
   <meta property="og:title" content="Introducing RiverRat">
   <meta property="og:description" content="A poker AI built to beat Slumbot. Compare the scores, play a hand and see how RiverRat chooses its moves.">
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" as="font" href="./assets/newsreader.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./release.css">
-  <script src="./release.js" defer></script>
+  <link rel="stylesheet" href="./release.css?v=headsup-2">
+  <script src="./release.js?v=headsup-2" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#overview">Skip to content</a>
@@ -61,50 +61,58 @@
       <div class="bench-copy">
         <div class="eyebrow">Benchmarks</div>
         <h2>Against Slumbot</h2>
-        <p>RiverRat earned <strong>+21.0 bb/100</strong> over 100,000 hands, the highest reported score in this comparison. GTO Wizard Dynamic came closest at +19.4.</p>
-        <p>The big blind is a forced bet that sets the stakes. At 100 chips per big blind, +21 bb/100 means winning 2,100 chips per 100 hands on average.</p>
+        <p>RiverRat is playing <strong>57,600 hands</strong> against Slumbot. We fixed the strategy and scoring rules before the first deal.</p>
+        <p>We’ll post the score after checking every hand. In the meantime, explore how other poker AIs performed against the same opponent.</p>
+        <a class="read" href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md">Read the match plan <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <figure class="chart" aria-labelledby="chart-title">
         <figcaption id="chart-title">Big blinds won per 100 hands</figcaption>
-        <div class="chart-actions">
-          <span>Higher is better</span>
-          <label><input type="checkbox" id="intervals"> Show 95% intervals</label>
+        <div class="chart-actions" hidden>
+          <div class="measures" role="group" aria-label="Scoring method">
+            <button type="button" data-measure="adjusted" aria-pressed="true" aria-controls="adjusted">All-in adjusted</button>
+            <button type="button" data-measure="raw" aria-pressed="false" aria-controls="raw">Raw</button>
+          </div>
+          <label><input id="intervals" type="checkbox"> 95% intervals</label>
         </div>
-        <div class="scores">
-          <div class="score-row leader" style="--score:21;--low:18.76;--high:23.25">
-            <strong>RiverRat</strong>
-            <span class="track" aria-hidden="true"><i></i></span>
-            <span class="value">+21.0<small>+18.76 to +23.25</small></span>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="scores" id="adjusted" data-results="adjusted" style="--min:0;--max:30">
+            <div class="pending"><strong>RiverRat</strong><span>Match in progress</span></div>
+            <div class="score-row" style="--score:19.4;--low:11.2;--high:27.6">
+              <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Dynamic</a>
+              <span class="track" aria-hidden="true"><i></i></span>
+              <span class="value">+19.4<small>+11.2 to +27.6</small></span>
+            </div>
+            <div class="score-row" style="--score:13.1;--low:4.5;--high:21.6">
+              <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Complex</a>
+              <span class="track" aria-hidden="true"><i></i></span>
+              <span class="value">+13.1<small>+4.5 to +21.6</small></span>
+            </div>
+            <p class="note"><strong class="method">The all-in adjustment</strong> averages the possible payouts when a player calls an all-in before the river. That reduces the effect of luck in those hands.</p>
           </div>
-          <div class="score-row" style="--score:19.4;--low:11.2;--high:27.6">
-            <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Dynamic</a>
-            <span class="track" aria-hidden="true"><i></i></span>
-            <span class="value">+19.4<small>+11.2 to +27.6</small></span>
-          </div>
-          <div class="score-row" style="--score:17.6;--low:8.98;--high:26.22">
-            <a href="https://arxiv.org/abs/2007.10442">Supremus</a>
-            <span class="track" aria-hidden="true"><i></i></span>
-            <span class="value">+17.6<small>+8.98 to +26.22</small></span>
-          </div>
-          <div class="score-row" style="--score:13.1;--low:4.5;--high:21.6">
-            <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/">GTO Wizard Complex</a>
-            <span class="track" aria-hidden="true"><i></i></span>
-            <span class="value">+13.1<small>+4.5 to +21.6</small></span>
+          <div class="scores" id="raw" data-results="raw" style="--min:0;--max:30">
+            <div class="pending"><strong>RiverRat</strong><span>Match in progress</span></div>
+            <div class="score-row" style="--score:17.6;--low:8.98;--high:26.22">
+              <a href="https://arxiv.org/abs/2007.10442">Supremus</a>
+              <span class="track" aria-hidden="true"><i></i></span>
+              <span class="value">+17.6<small>+8.98 to +26.22</small></span>
+            </div>
+            <p class="note"><strong class="method">Raw scores</strong> count the chips each player actually won or lost, including the luck of the draw.</p>
           </div>
         </div>
-        <p class="note">Each engine played Slumbot separately. RiverRat’s score adjusts for luck. Its raw score was +13.64 bb/100.</p>
       </figure>
     </div>
     <details>
-      <summary>How certain is RiverRat’s lead?</summary>
+      <summary>What do the scores tell us?</summary>
       <div class="prose">
-        <p>RiverRat scored 1.6 bb/100 more than GTO Wizard Dynamic. Allowing for uncertainty in both results, the 95% interval for the difference runs from 6.9 behind to 10.1 ahead. Either engine could have the edge.</p>
-        <p>RiverRat specializes in Slumbot’s betting habits. A strategy that works well against Slumbot can fail against a different opponent. We haven’t played GTO Wizard directly.</p>
-        <p>The score comes from the research engine. The browser uses the same model and solver settings. We haven’t measured its win rate separately.</p>
+        <p>The big blind is a forced bet that sets the stakes. A score of +10 bb/100 means the player won ten big blinds every hundred hands on average. Higher is better.</p>
+        <p>The 95% intervals show uncertainty from the finite number of hands in each match. Even a long match can leave the order of two players uncertain.</p>
+        <p>Each engine played Slumbot separately. The matches took place at different times, with different preparation and time limits. RiverRat studied Slumbot’s betting habits, so its edge can change against another opponent.</p>
+        <p>We benchmark the research engine. The playground runs RiverRat on your device. Its win rate hasn’t been measured separately.</p>
         <a class="read" href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details and sources <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
     </details>
   </section>
+
   <section id="how" class="wide how section">
     <div>
       <div class="eyebrow">How it works</div>
@@ -127,9 +135,9 @@
         </button>
       </div>
       <div aria-live="polite" aria-atomic="true">
-        <div class="prob"><span>Call 150 more</span><div class="scale"><span style="--value:90.74%"></span></div><b>90.7%</b></div>
-        <div class="prob"><span>Raise to 750</span><div class="scale"><span style="--value:0%"></span></div><b>0%</b></div>
-        <div class="prob"><span>Raise to 1,000</span><div class="scale"><span style="--value:9.26%"></span></div><b>9.3%</b></div>
+        <div class="prob"><span>Call 150 more</span><div class="scale"><span style="--value:90.42%"></span></div><b>90.4%</b></div>
+        <div class="prob"><span>Raise to 750</span><div class="scale"><span style="--value:0.35%"></span></div><b>0.4%</b></div>
+        <div class="prob"><span>Raise to 1,000</span><div class="scale"><span style="--value:9.23%"></span></div><b>9.2%</b></div>
       </div>
       <p class="note">How often RiverRat chooses each move at the start of a hand with 20,000 chips per player.</p>
     </figure>
@@ -153,14 +161,14 @@
             <circle cx="16" cy="39" r="8"/><circle cx="78" cy="16" r="8"/><circle cx="78" cy="39" r="8" fill="#f99370" stroke="#f99370"/><circle cx="78" cy="61" r="8"/></g>
           </svg>
           <h3>Study one opponent</h3>
-          <p>We studied about 76,000 Slumbot hands and its author’s public code. RiverRat uses those betting patterns to estimate which cards an opponent might hold.</p>
+          <p>RiverRat learns from past Slumbot games. It estimates what cards a bet might represent and predicts when Slumbot will bet, call or fold.</p>
         </article>
         <article>
           <svg class="sketch" viewBox="0 0 100 76" aria-hidden="true">
             <g transform="rotate(-14 38 40)"><rect x="13" y="12" width="50" height="50" rx="7"/><path d="M13 29h50M13 45h50M30 12v50M46 12v50"/></g><circle cx="55" cy="30" r="21" fill="#173e34"/><path d="m70 45 20 20" stroke-width="5"/><use href="#diamond" x="42" y="17" width="26" height="26" fill="#f99370" stroke="none"/>
           </svg>
           <h3>Test a bet before making it</h3>
-          <p>On the final betting round, RiverRat considers three predictions of how Slumbot might respond. It plans for the toughest reply so one optimistic guess can’t drive the bet.</p>
+          <p>On the river, RiverRat compares each bet with a range of possible replies. When the evidence is thin, it stays closer to balanced play.</p>
         </article>
       </div>
     </div>
@@ -171,7 +179,7 @@
       <h2>Take a seat</h2>
       <p>Play one-on-one. After a hand, open <strong>What it was thinking</strong> to see which moves RiverRat considered.</p>
       <a class="primary" href="./play.html"><svg class="icon" aria-hidden="true"><use href="#playcards"/></svg> Play RiverRat</a>
-      <p class="note">Play chips only. No account needed. Some decisions take a minute.</p>
+      <p class="note">Play chips only. No account needed. Complex moves can take over a minute.</p>
     </div>
   </section>
 </main>

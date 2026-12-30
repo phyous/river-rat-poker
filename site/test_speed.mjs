@@ -1,4 +1,4 @@
-// Time decisions with the bundled single-threaded solver. Run node test_speed.mjs 0 population g4
+// Time decisions with the bundled single-threaded solver. Run node test_speed.mjs 0 riverrat
 import { loadEngine } from "./test_engine.mjs";
 const [, , level = "0", ...versions] = process.argv;
 const spots = [
@@ -8,7 +8,7 @@ const spots = [
   ["b250c/b250c/b700c/", [4, 21, 47, 10, 33], "river"],
   ["b200b700c/", [4, 21, 47], "flop, 3-bet pot"]
 ];
-for (const version of versions.length ? versions : ["population"]) {
+for (const version of versions.length ? versions : ["riverrat"]) {
   const { x, put } = await loadEngine(version, +level);
   for (const [action, board, name] of spots) {
     const a = put(Buffer.from(action)), b = put(Uint8Array.from(board));

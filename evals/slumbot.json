@@ -1,143 +1,45 @@
 {
+  "player": "RiverRat",
+  "opponent": "Slumbot",
+  "status": "running",
+  "planned_hands": 57600,
   "unit": "bb/100",
-  "scope": "Separate historical matches against Slumbot",
-  "sources_sha256": {
-    "work/frontier/peers/g3r.jsonl": "aca3d32fece0b0ae2573ef53ca67a6a539a21f0b140667525ba54ff14d1981eb",
-    "evals/slumbot_g3r.jsonl": "0612013f8d31e65cfba0115ae438b10f9f8e907d8a25c1d32f34609e53305f98",
-    "evals/slumbot_final1.jsonl": "0ab9c8ad5d59a57134986a60ac04010aa8798931de9c57591ef18582496bc210",
-    "work/frontier/peers/dynamic.html": "81a1ed61900a821aa8bbf1a42f00f718e6917291c5709db986413e01de482e64",
-    "work/frontier/peers/supremus.pdf": "207887d411941e5ea6ab12910ddae3a38fad4d96b1393ec36d7e86eab9989f00",
-    "work/frontier/peers/supremus.txt": "9658dd021c863deb21ec35f387a23ce51019a563bb247859843641ba366b5132",
-    "study/frontier/audit/check.py": "3f0c6681db5247e2aa826e6e49e0a05e27309c98cd894fdd9a63cb20e2a77062"
-  },
-  "g3r_exact_prefix_rows": 8633,
-  "river_rat": {
-    "G3r_interrupted": {
-      "hands": 18662,
-      "buttons": 9324,
-      "checked_raw": 18662,
-      "contiguous_ids": null,
-      "max_rounding_error": 0.3,
-      "raw": {
-        "mean": 26.003375843960992,
-        "se": 12.416010358988474,
+  "primary": "adjusted",
+  "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md",
+  "comparisons": {
+    "adjusted": [
+      {
+        "name": "GTO Wizard Dynamic",
+        "hands": 152110,
+        "score": 19.4,
         "ci95": [
-          1.6679955403435827,
-          50.3387561475784
-        ]
+          11.2,
+          27.6
+        ],
+        "url": "https://blog.gtowizard.com/dynamic-sizing-benchmarks/"
       },
-      "adjusted": {
-        "mean": 7.729503804522559,
-        "se": 1.780735653898829,
+      {
+        "name": "GTO Wizard Complex",
+        "hands": 151650,
+        "score": 13.1,
         "ci95": [
-          4.239261922880854,
-          11.219745686164263
-        ]
-      },
-      "adjusted_minus_published": {
-        "wizard_dynamic": {
-          "mean": -11.67049619547744,
-          "se": 4.546882796765876,
-          "ci95": [
-            -20.582386477138556,
-            -2.758605913816325
-          ]
-        },
-        "wizard_complex": {
-          "mean": -5.370496195477441,
-          "se": 4.7117088215250975,
-          "ci95": [
-            -14.605445485666632,
-            3.8644530947117497
-          ]
-        },
-        "supremus": {
-          "mean": -9.870496195477443,
-          "se": 4.746685103213241,
-          "ci95": [
-            -19.173998997775396,
-            -0.5669933931794908
-          ]
-        }
+          4.5,
+          21.6
+        ],
+        "url": "https://blog.gtowizard.com/dynamic-sizing-benchmarks/"
       }
-    },
-    "FINAL1_studied": {
-      "hands": 100000,
-      "buttons": 49998,
-      "checked_raw": 100000,
-      "contiguous_ids": true,
-      "max_rounding_error": 0.4,
-      "raw": {
-        "mean": 13.64108,
-        "se": 5.4176457996646885,
+    ],
+    "raw": [
+      {
+        "name": "Supremus",
+        "hands": 150000,
+        "score": 17.6,
         "ci95": [
-          3.022494232657211,
-          24.25966576734279
-        ]
-      },
-      "adjusted": {
-        "mean": 21.002432000000002,
-        "se": 1.1466132493026095,
-        "ci95": [
-          18.755070031366888,
-          23.249793968633117
-        ]
-      },
-      "adjusted_minus_published": {
-        "wizard_dynamic": {
-          "mean": 1.6024320000000039,
-          "se": 4.337954084811788,
-          "ci95": [
-            -6.899958006231099,
-            10.104822006231107
-          ]
-        },
-        "wizard_complex": {
-          "mean": 7.902432000000003,
-          "se": 4.510421542743784,
-          "ci95": [
-            -0.9379942237778138,
-            16.74285822377782
-          ]
-        },
-        "supremus": {
-          "mean": 3.402432000000001,
-          "se": 4.546946441676687,
-          "ci95": [
-            -5.509583025686306,
-            12.314447025686308
-          ]
-        }
+          8.98,
+          26.22
+        ],
+        "url": "https://arxiv.org/abs/2007.10442"
       }
-    }
-  },
-  "reported": {
-    "wizard_dynamic": {
-      "hands": 150000,
-      "mean": 19.4,
-      "ci95": [
-        11.2,
-        27.6
-      ],
-      "se": 4.183673469387756
-    },
-    "wizard_complex": {
-      "hands": null,
-      "mean": 13.1,
-      "ci95": [
-        4.5,
-        21.6
-      ],
-      "se": 4.362244897959184
-    },
-    "supremus": {
-      "hands": 150000,
-      "mean": 17.6,
-      "se": 4.4,
-      "ci95": [
-        8.976,
-        26.224000000000004
-      ]
-    }
+    ]
   }
 }

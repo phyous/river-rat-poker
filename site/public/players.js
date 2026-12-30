@@ -3,7 +3,7 @@
 import { parse, payout, tokens, rank, R, S, STACK, BB, cardNo } from "./rules.js";
 
 class Engine {
-  constructor(version) { this.w = new Worker(new URL("./engine-worker.js", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
+  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=headsup-2", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
     this.w.onmessage = ({ data }) => { if (data.progress != null) return this.onprogress?.(data.progress); const f = this.wait.get(data.id); this.wait.delete(data.id); data.error ? f[1](Error(data.error)) : f[0](data); };
     this.w.onerror = (e) => { for (const f of this.wait.values()) f[1](Error(e.message || "engine stopped")); this.wait.clear(); this.dead = true; }; }
   call(op, a = {}) { const id = ++this.n; return new Promise((y, n) => { this.wait.set(id, [y, n]); this.w.postMessage({ id, op, ...a }); }); }
@@ -121,12 +121,14 @@ export class Station {
 // chips every hand and the dealer button alternates between them.
 class Match {
   constructor(version, saved) {
+    this.version = version;
     this.table = new Local(new Solver(version), 2, saved);
     this.table.rising = false;
   }
+  get nextDealer() { return this.table.next; }
   load(tick) { return this.table.load(tick); }
   get live() { return this.table.live; }
-  save() { return this.table.save(); }
+  save() { return { ...this.table.save(), version: this.version }; }
   resume() { return this.table.resume(); }
   deal() {
     if (this.table.next != null) this.table.dealer = this.table.next;
@@ -136,17 +138,32 @@ class Match {
   step() { return this.table.step(); }
 }
 
-// The storage keys stay the same so returning players can resume their games.
+// Only hands already in progress can use the previous asset bundle. No game mode
+// selects it. The public opponent, links and lifetime score remain the same.
+// Previously, heads-up games lived in a numbered slot. Only use a
+// single unambiguous slot. Never inspect other games or remove old data.
+function previousSlot() {
+  try {
+    const slots = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const m = /^rr\.(?:game\.([a-z]+\d+)\.2|rec\.([a-z]+\d+))$/.exec(localStorage.key(i));
+      if (m) slots.add(m[1] || m[2]);
+    }
+    if (slots.size === 1) return [...slots][0];
+  } catch { /* Storage is optional. */ }
+  return null;
+}
+const prior = previousSlot();
 export const PLAYERS = [
   {
-    id: "final1", name: "RiverRat", names: ["RiverRat"], max: 2, suit: "s",
-    text: "Play one-on-one with fresh chips each hand. Some decisions take a minute.",
-    make: (_, saved) => new Match("final1", saved)
+    id: "riverrat", legacy: prior, name: "RiverRat", names: ["RiverRat"], max: 2, suit: "s",
+    text: "Play one-on-one with fresh chips each hand. Complex moves can take over a minute.",
+    make: (_, saved) => new Match(saved?.live && (!saved.version || saved.version === "resume") ? "resume" : "riverrat", saved)
   },
   {
     id: "rat", mode: "tournament", name: "Tournament", names: ["Alex", "Blair", "Sam", "Lee", "Quinn"], max: 6, suit: "h",
     text: "Take on a table of bots. Win all the chips to finish first.",
-    make: (n, saved) => new Local(new Solver("g4"), n, saved)
+    make: (n, saved) => new Local(new Solver("tournament"), n, saved)
   },
   {
     id: "station", mode: "practice", name: "Practice", names: ["Jamie", "Casey", "Drew", "Taylor", "Max"], max: 6, suit: "c",

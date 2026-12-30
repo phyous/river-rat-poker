@@ -1,43 +1,33 @@
 # RiverRat against Slumbot
 
-RiverRat won **21.0 big blinds per 100 hands** after adjusting for luck. A big blind is a forced bet. With a 100-chip big blind, a score of +21 bb/100 translates to an average gain of 2,100 chips every 100 hands.
+RiverRat is playing a fixed match of **57,600 hands** against Slumbot. We’ll publish the result after the audit.
+
+Read the [preregistered plan](slumbot-plan.md) and the [machine-readable summary](slumbot.json). We set the strategy, sample size, scoring method and stopping rules before the first deal. RiverRat uses patterns learned from earlier Slumbot games. This measures performance against a familiar opponent.
 
 ## Match setup
 
-We used about 76,000 hands and Slumbot’s published code to learn its betting patterns. We then fixed RiverRat’s strategy and the match length before dealing 100,000 fresh hands. Each player started each hand with 20,000 chips and blinds of 50 and 100. RiverRat played first before the flop in 49,998 hands.
+The match uses 48 sessions of 1,200 hands. Each player starts each hand with 20,000 chips at blinds of 50 and 100. The seats alternate. RiverRat’s main score averages over every legal way to finish the board after a called all-in before the river. All other hands keep the actual payout. We’ll also report the raw result.
 
-The research engine recorded a raw return of **+13.64 bb/100** (95% interval +3.02 to +24.26). The adjustment reduces the influence of random cards and randomized moves. It gives **+21.00** (95% interval +18.76 to +23.25). The browser uses the same weights and solver settings. Its win rate has not been measured separately.
+Each entry below comes from its own published study. Scores are big blinds won per 100 hands. The adjusted and raw results use separate tables so you can compare like with like.
 
 ## Published comparisons
 
-| Engine | Hands against Slumbot | Score in bb/100 | Approximate 95% interval |
+### All-in adjusted
+
+| Player | Hands | bb/100 | Approximate 95% interval |
 |---|---:|---:|---:|
-| **RiverRat** | 100,000 | **+21.0** | +18.76 to +23.25 |
-| [GTO Wizard Dynamic](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 150,000 | +19.4 | +11.2 to +27.6 |
-| [Supremus, section 4.4](https://arxiv.org/abs/2007.10442) | 150,000 | +17.6 | +8.98 to +26.22 |
-| [GTO Wizard Complex](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | Unconfirmed | +13.1 | +4.5 to +21.6 |
+| [GTO Wizard Dynamic](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 152,110 | +19.4 | +11.2 to +27.6 |
+| [GTO Wizard Complex](https://blog.gtowizard.com/dynamic-sizing-benchmarks/) | 151,650 | +13.1 | +4.5 to +21.6 |
 
-RiverRat has the highest score shown. The difference from GTO Wizard Dynamic is **+1.60 bb/100**, with an approximate 95% interval of **−6.90 to +10.10**. Either engine could be ahead against Slumbot. A tactic that exploits Slumbot’s betting habits may fail against another player.
+### Raw
 
-The studies used separate matches. Opponent versions, thinking time, preparation and scoring methods may differ. GTO Wizard describes Dynamic as the highest-scoring trial in its report. These figures apply to the versions tested.
+| Player | Hands | bb/100 | Approximate 95% interval |
+|---|---:|---:|---:|
+| [Supremus](https://arxiv.org/abs/2007.10442) | 150,000 | +17.6 | +8.98 to +26.22 |
 
-## Check the numbers
+Each player faced Slumbot in a separate match. Preparation, opponent versions, dates, thinking time and scoring details may differ. No pair of players in these comparisons played each other.
 
-The [match summary](slumbot.json) records RiverRat as `FINAL1_studied`. It includes the raw and adjusted results, standard errors, source hashes and comparisons. The original logs are excluded. We checked card uniqueness, betting legality and chip payouts for all 100,000 hands.
+- GTO Wizard’s [Dynamic](https://blog.gtowizard.com/content/2026/03/image-379.png) and [Complex](https://blog.gtowizard.com/content/2026/03/image-377.png) graphs give exact hand counts. We use the rounded scores and intervals from the [benchmark report](https://blog.gtowizard.com/dynamic-sizing-benchmarks/). The graphs label the scores as all-in adjusted. Dynamic was the best trial in the report.
+- [Supremus, section 4.4](https://arxiv.org/abs/2007.10442) reports 2,637,277 chips won in 150,000 hands. The paper gives 176 ± 44 milli-big-blinds per game. Taking 44 as the standard error gives an approximate 95% interval of 17.6 ± 1.96 × 4.4 bb/100.
 
-For the gap, we estimate Dynamic’s standard error from its published 95% interval and combine the two standard errors assuming independent samples. Supremus reports a standard error of 4.4 bb/100. We multiply it by 1.96 for the interval shown above.
-
-```python
-import json
-from math import hypot
-from pathlib import Path
-
-data = json.loads(Path("evals/slumbot.json").read_text())
-rat = data["river_rat"]["FINAL1_studied"]["adjusted"]
-wizard = data["reported"]["wizard_dynamic"]
-gap = rat["mean"] - wizard["mean"]
-margin = 1.96 * hypot(rat["se"], wizard["se"])
-print(round(gap, 2), round(gap - margin, 2), round(gap + margin, 2))
-```
-
-These intervals describe sampling uncertainty. They cannot account for different testing conditions or selection of a best trial.
+The benchmark uses the native research engine. The [playground](https://phyous.github.io/river-rat-poker/play.html) runs RiverRat in your browser. Its win rate has not been measured separately.

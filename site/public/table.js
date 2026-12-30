@@ -1,5 +1,5 @@
 import { parse as read, tokens, rank, button as btnSeat, smallBlind, STACK, BB } from "./rules.js";
-import { PLAYERS, HANDS_PER_LEVEL } from "./players.js";
+import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=headsup-2";
 const $ = (s) => document.querySelector(s), sleep = (ms) => new Promise((r) => setTimeout(r, (still ? 0.3 : fast ? 0.35 : 1) * ms));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches, num = (n) => Math.round(n).toLocaleString("en-US");
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("rr." + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("rr." + k, JSON.stringify(v)); } catch {} } };
@@ -81,10 +81,24 @@ function turn(e, think) { for (const s of spots) { s.root.classList.toggle("turn
 /** Top line: the game so far, or your running score in a heads-up match. */
 function score() {
   if (game?.level) { const [sb, bb] = game.level(), left = HANDS_PER_LEVEL - (game.hands % HANDS_PER_LEVEL); $("#score").innerHTML = `Blinds <b>${num(sb)}/${num(bb)}</b><span class="wide">, ${game.rising ? `up in ${left} hand${left > 1 ? "s" : ""}` : `hand ${game.hands + 1}`}</span>`; return; }
-  const r = store.get("rec." + who.id, { n: 0, w: 0 }), bb = r.w / BB;
+  const r = totalScore(who), bb = r.w / BB;
   $("#score").innerHTML = r.n ? `<b>${bb > 0 ? "+" : bb < 0 ? "−" : ""}${Math.abs(bb).toLocaleString("en-US")}</b> big blind${Math.abs(bb) === 1 ? "" : "s"} · ${num(r.n)} hand${r.n > 1 ? "s" : ""}` : "Blinds <b>50/100</b> · Fresh chips each hand";
 }
-const slot = (p = who, k = players) => `game.${p.id}.${k}`, keep = () => game?.save && store.set(slot(), game.save());
+// Keep the existing local history. Store fresh games separately so old and
+// new tabs cannot resume the other release's hands.
+function totalScore(p) {
+  const a = store.get("rec." + p.id, { n: 0, w: 0 });
+  const b = p.legacy && store.get("rec." + p.legacy, null);
+  return b ? { n: a.n + b.n, w: a.w + b.w } : a;
+}
+const slot = (p = who, k = players) => {
+  const current = `game.${p.id}.${k}`;
+  if (!p.legacy || store.get(current, null)?.live) return current;
+  const previous = `game.${p.legacy}.${k}`;
+  return store.get(previous, null)?.live ? previous : current;
+};
+let activeSlot;
+const keep = () => game?.save && store.set(activeSlot, game.save());
 /** Show who is still in, and with how much, between hands. */
 function standings() { if (!game?.chips) return; spots.forEach((e, c) => { const out = !game.chips[c]; e.root.classList.toggle("out", out); e.stack.textContent = out ? "Out" : num(game.chips[c]); }); }
 
@@ -114,6 +128,7 @@ async function sweep(g) {
 }
 
 async function hand() {
+  if (!busy && snap?.over && game.version === "resume") return sit(who, false, 2, game.nextDealer);
   if (busy) return; busy = true; const my = ++round; fast = false; shown = []; controls(null); msg(""); $("#board").innerHTML = ""; $("#pot").innerHTML = ""; standings(); score(); for (const e of spots) { e.root.classList.remove("folded"); e.bet.innerHTML = e.cards.innerHTML = ""; e.say.classList.remove("on"); }
   turn(null);
   try {
@@ -145,12 +160,24 @@ async function hand() {
 const upNext = (s) => { const g = read(s.action, s.n, s.t); return game.step && !g.over && g.turn !== s.seat ? game.step() : null; };
 async function flow(my, next) {
   while (next && my === round) { turn(spot(parse(snap.action).turn), true);
-    const timer = who.max === 2 && setTimeout(() => {
-      if (my === round) msg("RiverRat is thinking… Some decisions take a minute.");
+    const started = performance.now();
+    let clock;
+    function clearClock() { if (clock) clearInterval(clock); }
+    const delay = who.max === 2 && setTimeout(() => {
+      if (my !== round) return;
+      msg('RiverRat is thinking… <small aria-hidden="true"></small>');
+      const time = $("#msg small");
+      const update = () => {
+        if (my !== round || !time.isConnected) return clearClock();
+        const elapsed = Math.floor((performance.now() - started) / 1000);
+        time.textContent = Math.floor(elapsed / 60) + ":" + String(elapsed % 60).padStart(2, "0");
+      };
+      update();
+      clock = setInterval(update, 1000);
     }, 1600);
     let s;
-    try { s = await next; } finally { if (timer) clearTimeout(timer); }
-    if (my === round && timer) msg("");
+    try { s = await next; } finally { if (delay) clearTimeout(delay); clearClock(); }
+    if (my === round && delay) msg("");
     if (my !== round || !s) break;
     next = upNext(s); next?.catch(() => {}); keep(); await play(s);
   }
@@ -171,14 +198,14 @@ async function skip(next) {
   const my = ++round; busy = true; controls(null); msg("Finishing the hand"); turn(null);
   try { await next; while (my === round && await game.step()); if (my !== round) return; const s = game.snap(); snap = s; close(s); busy = false; ended() || hand(); } catch (e) { busy = false; fail(e, my); }
 }
-function record(w) { const r = store.get("rec." + who.id, { n: 0, w: 0 }); store.set("rec." + who.id, { n: r.n + 1, w: r.w + w }); }
+function record(w) { const key = "rec." + (game.version === "resume" ? who.legacy : who.id); const r = store.get(key, { n: 0, w: 0 }); store.set(key, { n: r.n + 1, w: r.w + w }); }
 /** Bank the result. Returns the names of anyone it knocked out. */
-function close(s) { if (!game.finish) { record(s.win); store.set(slot(), null); score(); return []; } const gone = game.finish().map((c) => spots[c].name); keep(); score(); return gone; }
+function close(s) { if (!game.finish) { record(s.win); store.set(activeSlot, null); score(); return []; } const gone = game.finish().map((c) => spots[c].name); keep(); score(); return gone; }
 const place = (k) => k + (["th", "st", "nd", "rd"][k % 100 > 10 && k % 100 < 14 ? 0 : k % 10] ?? "th");
 /** Is the whole game over, for you or for everyone? */
 function ended() {
   if (!game.chips) return false; const w = game.winner(), won = w === 0; if (!won && game.chips[0]) return false;
-  const t = store.get("wins." + who.id, { n: 0, w: 0 }); store.set("wins." + who.id, { n: t.n + 1, w: t.w + won }); store.set(slot(), null);
+  const t = store.get("wins." + who.id, { n: 0, w: 0 }); store.set("wins." + who.id, { n: t.n + 1, w: t.w + won }); store.set(activeSlot, null);
   standings(); turn(won ? spots[0] : null); controls(null); if (won) $("#table").classList.add("won");
   msg(won ? `You win the game. All ${num(players * STACK)} chips are yours, after ${game.hands} hands.` : players === 2 ? `${spots[1].name} has all the chips. You lasted ${game.hands} hands.` : `You're out of chips and finish ${place(game.chips.filter(Boolean).length + 1)} of ${players}.`);
   button("Game modes", choose, ""); button("New game", () => sit(who, true), "main"); return true;
@@ -279,7 +306,7 @@ function list() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.player = p.id;
-    const badge = p.id === "final1" ? "<small>Heads-up</small>" : "";
+    const badge = p.max === 2 ? "<small>Heads-up</small>" : "";
     b.innerHTML = `<svg class="suit ${p.suit}" viewBox="0 0 32 32" aria-hidden="true"><path d="${SUIT[p.suit]}"/></svg>
       <b>${p.name}${badge}</b><span>${p.text}</span>
       <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>`;
@@ -290,7 +317,7 @@ function list() {
       const w = store.get("wins." + p.id, null);
       if (w?.n) state = `${w.w} of ${w.n} game${w.n > 1 ? "s" : ""} won`;
     } else {
-      const r = store.get("rec." + p.id, null);
+      const r = totalScore(p);
       if (r?.n) state = `Your score · ${r.w > 0 ? "+" : ""}${num(r.w)} chips in ${r.n} hand${r.n > 1 ? "s" : ""}`;
     }
     if (state) {
@@ -316,7 +343,7 @@ function list() {
     $("#list").append(row);
   }
 }
-async function sit(p, fresh = false, count = players) {
+async function sit(p, fresh = false, count = players, dealer) {
   const my = ++round;
   const url = new URL(location.href);
   // Keep old model links working, and preserve the table size on reload.
@@ -329,18 +356,23 @@ async function sit(p, fresh = false, count = players) {
   players = want = count;
   snap = null;
   $("#table").classList.remove("won");
-  if (fresh) store.set(slot(), null);
-  const saved = store.get(slot(), null);
+  activeSlot = slot();
+  if (fresh) {
+    store.set(activeSlot, null);
+    activeSlot = `game.${p.id}.${players}`;
+  }
+  const saved = store.get(activeSlot, null);
   $("#btn").classList.remove("on");
   seats();
   controls(null);
   $("#board").innerHTML = $("#pot").innerHTML = "";
   game = p.make(players, saved);
+  if (!saved && dealer != null) game.table.dealer = dealer;
   if (game.chips && !saved) game.rising = store.get("rise", true);
   standings();
   score();
   turn(players === 2 ? spots[1] : null, true);
-  msg(saved ? "Resuming your game…" : p.mode ? "Shuffling…" : "Loading RiverRat… Some moves take a minute.");
+  msg(saved ? "Resuming your game…" : p.mode ? "Shuffling…" : "Loading RiverRat…");
   try {
     await game.load?.((x) => {
       if (my === round) msg(`Loading ${p.name} · ${Math.round(x * 100)}%`);

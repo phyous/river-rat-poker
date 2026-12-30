@@ -27,15 +27,16 @@ try {
   await wait();
   assert.equal(await page.locator(".opp .plate b").innerText(), "RiverRat");
   assert.equal(await page.locator("#pick").isVisible(), false);
-  const engine = await page.evaluate(async () => (await (await fetch("./engine/manifest.json")).json()).versions.final1);
+  const engine = await page.evaluate(async () => (await (await fetch("./engine/manifest.json")).json()).versions.riverrat);
   assert.ok(files.has(engine.wasm) || files.has(engine.wasmt));
   for (const key of ["pre", "flop", "turn"]) assert.ok(files.has(engine[key]));
-  const first = await state("final1");
+  const first = await state("riverrat");
+  assert.equal(first?.version, "riverrat");
   if (first?.live) {
     assert.deepEqual(first.live.t.stacks, [20000, 20000]);
     await page.reload({ waitUntil: "domcontentloaded" });
     await wait();
-    assert.deepEqual(await state("final1"), first);
+    assert.deepEqual(await state("riverrat"), first);
   }
   for (let i = 0; i < 16; i++) {
     if (await page.locator("#acts").getByText("Next hand", { exact: false }).count()) break;
@@ -52,8 +53,8 @@ try {
   await page.locator("#acts button").filter({ hasText: "What it was thinking" }).click();
   assert.ok(await page.locator("#think .did").count());
   await page.locator("#review button").click();
-  assert.equal(await state("final1"), null);
-  const stats = await page.evaluate(() => JSON.parse(localStorage.getItem("rr.rec.final1")));
+  assert.equal(await state("riverrat"), null);
+  const stats = await page.evaluate(() => JSON.parse(localStorage.getItem("rr.rec.riverrat")));
   assert.equal(stats.n, 1);
   assert.ok(Number.isFinite(stats.w));
   const score = await page.locator("#score").innerText();
@@ -61,7 +62,7 @@ try {
   assert.equal(Number(score.split(" ")[0].replace("−", "-")), stats.w / 100);
   await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
   await wait();
-  const second = await state("final1");
+  const second = await state("riverrat");
   assert.deepEqual(second.live.t.stacks, [20000, 20000]);
   assert.deepEqual(second.live.chairs, [1, 0]);
   assert.deepEqual(errors, []);
@@ -72,9 +73,9 @@ try {
   assert.equal(await page.locator(".opp .plate").count(), 5);
   const practice = await page.evaluate(() => localStorage.getItem("rr.game.station.6"));
   assert.ok(practice);
-  await page.goto(new URL("?model=final1", url).href, { waitUntil: "domcontentloaded" });
+  await page.goto(new URL("?model=riverrat", url).href, { waitUntil: "domcontentloaded" });
   await wait();
-  assert.deepEqual(await state("final1"), second);
+  assert.deepEqual(await state("riverrat"), second);
   assert.equal(await page.locator("#score").innerText(), score);
   assert.equal(await page.evaluate(() => localStorage.getItem("rr.game.station.6")), practice);
   assert.deepEqual(errors, []);

@@ -27,27 +27,67 @@ try {
     await page.locator("nav a[href='#how']").click();
     assert.equal(new URL(page.url()).hash, "#how");
     assert.equal(await page.locator("h1").innerText(), "RiverRat");
-    assert.doesNotMatch(await page.locator("body").textContent(), /River Rat|Population|Balanced|Lynx|Parciver/);
-    for (const [key, expected] of [["same", ["0%", "33.7%", "66.3%"]], ["different", ["90.7%", "0%", "9.3%"]]]) {
+    assert.doesNotMatch(await page.locator("body").textContent(), /River\s+Rat|RiverRat\s+(?:v?\d+|[A-Z]+\d+)\b/);
+    for (const [key, expected] of [["same", ["0%", "33.7%", "66.3%"]], ["different", ["90.4%", "0.4%", "9.2%"]]]) {
       await page.locator('[data-hand="' + key + '"]').click();
       assert.deepEqual(await page.locator(".prob b").allTextContents(), expected);
       assert.equal(await page.locator(".switch [aria-pressed=true]").count(), 1);
     }
-    assert.deepEqual(await page.locator(".score-row :is(a,strong)").allTextContents(),
-      ["RiverRat", "GTO Wizard Dynamic", "Supremus", "GTO Wizard Complex"]);
-    const values = [21, 19.4, 17.6, 13.1];
-    for (const [i, row] of (await page.locator(".score-row").all()).entries()) {
-      const score = values[i];
-      assert.equal(await row.locator(".value").innerText(), "+" + score.toFixed(1));
-      const ratio = await row.locator(".track i").evaluate(el =>
-        el.getBoundingClientRect().width / el.parentNode.getBoundingClientRect().width);
-      assert.ok(Math.abs(ratio - score / 25) < .001);
+    const boards = {
+  "adjusted": [
+    {
+      "name": "GTO Wizard Dynamic",
+      "score": 19.4,
+      "label": "+19.4",
+      "ci": "+11.2 to +27.6"
+    },
+    {
+      "name": "GTO Wizard Complex",
+      "score": 13.1,
+      "label": "+13.1",
+      "ci": "+4.5 to +21.6"
     }
-    await page.locator("#intervals").check();
-    assert.deepEqual(await page.locator(".value small:visible").allTextContents(),
-      ["+18.76 to +23.25", "+11.2 to +27.6", "+8.98 to +26.22", "+4.5 to +21.6"]);
-    for (const row of await page.locator(".track").all()) {
-      assert.ok(await row.evaluate(el => el.querySelector("i").getBoundingClientRect().right <= el.getBoundingClientRect().right));
+  ],
+  "raw": [
+    {
+      "name": "Supremus",
+      "score": 17.6,
+      "label": "+17.6",
+      "ci": "+8.98 to +26.22"
+    }
+  ]
+};
+    const pending = "Match in progress";
+    for (const key of ["adjusted", "raw", "adjusted"]) {
+      await page.locator('[data-measure="' + key + '"]').click();
+      const panel = page.locator('[data-results="' + key + '"]');
+      assert.equal(await page.locator(".measures [aria-pressed=true]").count(), 1);
+      assert.equal(await page.locator(".scores:visible").count(), 1);
+      assert.ok(await panel.isVisible());
+      if (pending) assert.equal(await panel.locator(".pending span").innerText(), pending);
+      else assert.equal(await panel.locator(".pending").count(), 0);
+      assert.equal(await panel.locator(".score-row strong, .pending strong").count(), 1);
+      assert.equal(await panel.locator(".score-row strong, .pending strong").innerText(), "RiverRat");
+      assert.deepEqual(await panel.locator(".score-row :is(a,strong)").allTextContents(), boards[key].map(i => i.name));
+      const interval = page.locator("#intervals");
+      await interval.uncheck();
+      for (const [i, row] of (await panel.locator(".score-row").all()).entries()) {
+        assert.equal(await row.locator(".value").innerText(), boards[key][i].label);
+        const { ratio, span } = await row.locator(".track i").evaluate(el => ({
+          ratio: el.getBoundingClientRect().width / el.parentNode.getBoundingClientRect().width,
+          span: +getComputedStyle(el).getPropertyValue("--max") - +getComputedStyle(el).getPropertyValue("--min")
+        }));
+        assert.ok(Math.abs(ratio - Math.abs(boards[key][i].score) / span) < .001);
+      }
+      await interval.check();
+      assert.deepEqual(await panel.locator(".value small:visible").allTextContents(), boards[key].map(i => i.ci));
+      for (const row of await panel.locator(".track").all()) {
+        assert.ok(await row.evaluate(el => {
+          const r = el.getBoundingClientRect(), v = el.querySelector("i").getBoundingClientRect();
+          return v.width > 0 && v.left >= r.left - .1 && v.right <= r.right + .1;
+        }));
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     }
     await page.locator("summary").click();
     assert.ok(await page.locator("details .prose").isVisible());

@@ -1,36 +1,36 @@
 {
- "versions": {
-  "g4": {
-   "wasm": "wasm-7c44bb97b2.gz",
-   "wasmt": "wasmt-fe823f79e3.gz",
-   "pre": "pre-c9df6e7268.gz",
-   "flop": "flop-2e93400cb4.gz",
-   "turn": "turn-29c05e070c.gz",
-   "tables": [
-    "table200-260ef8b572.gz",
-    "table100-d991c9bfcb.gz",
-    "table50-b3ea936ce7.gz",
-    "table25-43575f79e6.gz",
-    "table12-f08ccd32b5.gz"
-   ],
-   "bytes": 4222713
-  },
-  "final1": {
-   "bytes": 22900924,
-   "wasm": "wasm-98d03c397c.gz",
-   "wasmt": "wasmt-d92126c245.gz",
-   "pre": "pre-49bec1ff33.gz",
-   "flop": "flop-963e72cbf0.gz",
-   "turn": "turn-9778265145.gz"
-  },
-  "population": {
-   "pre": "pre-49bec1ff33.gz",
-   "flop": "flop-d4087464aa.gz",
-   "turn": "turn-02026088ca.gz",
-   "wasm": "wasm-52d0b7377d.gz",
-   "wasmt": "wasmt-60dc04c27e.gz",
-   "bytes": 17649634
+  "latest": "riverrat",
+  "versions": {
+    "riverrat": {
+      "bytes": 23343150,
+      "pre": "pre-ecd3016e5e.gz",
+      "flop": "flop-9e7c3d6541.gz",
+      "turn": "turn-84e816012a.gz",
+      "wasm": "wasm-2960bec0e7.gz",
+      "wasmt": "wasmt-67c1819865.gz"
+    },
+    "tournament": {
+      "wasm": "wasm-7c44bb97b2.gz",
+      "wasmt": "wasmt-fe823f79e3.gz",
+      "pre": "pre-c9df6e7268.gz",
+      "flop": "flop-2e93400cb4.gz",
+      "turn": "turn-29c05e070c.gz",
+      "tables": [
+        "table200-260ef8b572.gz",
+        "table100-d991c9bfcb.gz",
+        "table50-b3ea936ce7.gz",
+        "table25-43575f79e6.gz",
+        "table12-f08ccd32b5.gz"
+      ],
+      "bytes": 4222713
+    },
+    "resume": {
+      "bytes": 22900924,
+      "wasm": "wasm-98d03c397c.gz",
+      "wasmt": "wasmt-d92126c245.gz",
+      "pre": "pre-49bec1ff33.gz",
+      "flop": "flop-963e72cbf0.gz",
+      "turn": "turn-9778265145.gz"
+    }
   }
- },
- "latest": "final1"
 }

@@ -35,12 +35,13 @@ async function load(m) {
   const many = v.wasmt && self.crossOriginIsolated && !m.single && navigator.hardwareConcurrency > 2;
   const [w, ...nets] = await Promise.all([many ? v.wasmt : v.wasm, v.pre, v.flop, v.turn].map((u) => get("./engine/" + u, tick)));
   const threads = await start(w, many, m.threads);
+  if (v === man.versions.riverrat && x.river_rat?.() !== 1) throw Error("RiverRat engine unavailable");
   nets.forEach((b, k) => { const p = put(b); x.net_load(k, p, b.length); x.dealloc(p, b.length); });
   files = v; level = m.level ?? 1; x.ready(level, crypto.getRandomValues(new Uint32Array(1))[0]);
   const t = performance.now(); x.warm(); const warm = performance.now() - t;
   // the first solve takes well under a second on an ordinary computer; if it crawls, think less from here on
   if (level > 0 && warm > 2200 && x.set_level) { level = 0; x.set_level(0); }
-  return { warm, threads, level };
+  return { version: m.version === "latest" ? man.latest : m.version, warm, threads, level };
 }
 onmessage = async ({ data: m }) => {
   try {
