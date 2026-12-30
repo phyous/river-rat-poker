@@ -7,7 +7,7 @@
 <title>Play RiverRat · No-limit hold’em</title>
 <meta name="description" content="Play heads-up no-limit hold’em against RiverRat. The engine runs in your browser, with 20,000 play chips per hand.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./table.css">
+<link rel="stylesheet" href="./table.css?v=play-3">
 </head>
 <body>
 <header>
@@ -83,7 +83,7 @@
   <details>
     <summary>What did RiverRat learn from Slumbot?</summary>
     <p>RiverRat studied how Slumbot bets with different hands. It uses those patterns to estimate which cards a bet might represent. Its training stays fixed while you play.</p>
-    <p>RiverRat searches for a strategy in your browser. A difficult decision can take over a minute.</p>
+    <p>RiverRat thinks on your device as the cards are dealt. It searches fewer possible plays here so you can play at a faster pace.</p>
   </details>
   <details>
     <summary>How do I keep score?</summary>
@@ -98,5 +98,5 @@
   <p class="tip">After a hand against RiverRat, choose <strong>What it was thinking</strong> to see the moves it considered and how often it would play each one.</p>
 </dialog>
 <dialog id="review" aria-labelledby="thought-title"><form method="dialog"><h2 id="thought-title">What it was thinking</h2><div id="think"></div><button class="act main">Back to the table</button></form></dialog>
-<script type="module" src="./table.js?v=headsup-2"></script>
+<script type="module" src="./table.js?v=play-3"></script>
 </body></html>

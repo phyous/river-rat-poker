@@ -3,7 +3,7 @@
 import { parse, payout, tokens, rank, R, S, STACK, BB, cardNo } from "./rules.js";
 
 class Engine {
-  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=headsup-2", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
+  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=play-3", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
     this.w.onmessage = ({ data }) => { if (data.progress != null) return this.onprogress?.(data.progress); const f = this.wait.get(data.id); this.wait.delete(data.id); data.error ? f[1](Error(data.error)) : f[0](data); };
     this.w.onerror = (e) => { for (const f of this.wait.values()) f[1](Error(e.message || "engine stopped")); this.wait.clear(); this.dead = true; }; }
   call(op, a = {}) { const id = ++this.n; return new Promise((y, n) => { this.wait.set(id, [y, n]); this.w.postMessage({ id, op, ...a }); }); }
@@ -136,6 +136,7 @@ class Match {
   }
   act(t) { return this.table.act(t); }
   step() { return this.table.step(); }
+  prepareStreet() { if (this.version === "riverrat") this.table.ponder(); }
 }
 
 // Only hands already in progress can use the previous asset bundle. No game mode
@@ -157,7 +158,7 @@ const prior = previousSlot();
 export const PLAYERS = [
   {
     id: "riverrat", legacy: prior, name: "RiverRat", names: ["RiverRat"], max: 2, suit: "s",
-    text: "Play one-on-one with fresh chips each hand. Complex moves can take over a minute.",
+    text: "Play one-on-one with 20,000 fresh chips each hand.",
     make: (_, saved) => new Match(saved?.live && (!saved.version || saved.version === "resume") ? "resume" : "riverrat", saved)
   },
   {

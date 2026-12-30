@@ -1,5 +1,5 @@
 import { parse as read, tokens, rank, button as btnSeat, smallBlind, STACK, BB } from "./rules.js";
-import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=headsup-2";
+import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=play-3";
 const $ = (s) => document.querySelector(s), sleep = (ms) => new Promise((r) => setTimeout(r, (still ? 0.3 : fast ? 0.35 : 1) * ms));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches, num = (n) => Math.round(n).toLocaleString("en-US");
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("rr." + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("rr." + k, JSON.stringify(v)); } catch {} } };
@@ -16,11 +16,21 @@ const SUIT = {
   c: "M16 2a7 7 0 0 0-6 10.500A7 7 0 1 0 14 23c0 3-1 5-3 7h10c-2-2-3-4-3-7a7 7 0 1 0 4-10.500A7 7 0 0 0 16 2Z" };
 const word = { c: "clubs", d: "diamonds", h: "hearts", s: "spades" };
 function card(c, up = true) {
-  const e = document.createElement("div"); e.className = "card" + (up && c ? " up" : ""); e.innerHTML = `<i class="b"></i><i class="f"></i>`; if (c) face(e, c); return e;
+  const e = document.createElement("div"); e.className = "card" + (up && c ? " up" : ""); e.innerHTML = `<i class="b"></i><i class="f"></i>`; if (c) face(e, c);
+  else { e.setAttribute("role", "img"); e.setAttribute("aria-label", "Face-down card"); }
+  return e;
 }
 function face(e, c) {
-  const r = c[0] === "T" ? "10" : c[0], s = c[1], v = `viewBox="0 0 32 32"><path d="${SUIT[s]}"/></svg>`;
-  e.dataset.c = c; e.setAttribute("role", "img"); e.setAttribute("aria-label", `${r} of ${word[s]}`); e.querySelector(".f").className = "f " + s; e.querySelector(".f").innerHTML = `<u>${r}</u><svg class="a" ${v}<svg class="z" ${v}`;
+  const r = c[0] === "T" ? "10" : c[0], s = c[1];
+  e.dataset.c = c;
+  e.setAttribute("role", "img");
+  e.setAttribute("aria-label", `${r} of ${word[s]}`);
+  const front = e.querySelector(".f");
+  front.className = "f " + s;
+  front.innerHTML = `<svg viewBox="0 0 100 140" aria-hidden="true">
+    <text class="rank" x="50" y="59">${r}</text>
+    <path transform="translate(21 73) scale(1.8125)" d="${SUIT[s]}"/>
+  </svg>`;
 }
 function chips(n) {
   const den = [[5000, "#6b2fa0"], [1000, "#c98d28"], [500, "#7a3b1d"], [100, "#1b1b1f"], [25, "#157a45"], [5, "#b3261e"]]; let out = [], left = n;
@@ -55,12 +65,23 @@ function layout() {
   });
   // bets of the two seats facing each other go in the real gap next to the board, or beside the cards if there is none
   const T = $("#table").getBoundingClientRect(), mid = $("#mid").getBoundingClientRect(), put = (e, x, y) => { e.style.left = x - T.left + "px"; e.style.top = y - T.top + "px"; };
-  const mine = spots[0].cards.getBoundingClientRect(), cx = T.left + T.width / 2, wide = mine.height / 1.4 * 1.66;
-  if (mine.top - mid.bottom >= 40) put(spots[0].bet, cx, mine.top - 24); else put(spots[0].bet, cx + wide / 2 + 62, mine.top + mine.height * .42);
+  const mine = spots[0].cards.getBoundingClientRect(), cx = T.left + T.width / 2, wide = mine.width;
+  if (mine.top - mid.bottom >= 44) put(spots[0].bet, cx, mine.top - 24); else put(spots[0].bet, Math.min(T.right - 40, cx + wide / 2 + 48), mine.top + mine.height * .42);
   // short phones: the two upper players bet beside their name, the two lower ones above their cards
   if (tall && T.height < 520) spots.forEach((s, i) => { const [x, y] = ring[i]; if (!i || x === 50) return; const p = s.plate.getBoundingClientRect(), c = s.cards.getBoundingClientRect(); if (y < 45) put(s.bet, x < 50 ? p.right + 34 : p.left - 34, p.top + 6); else put(s.bet, (p.left + p.right) / 2, c.top - 13); });
   if (!tall) spots.forEach((s, i) => { const x = ring[i][0]; if (!i || x === 50) return; const p = s.plate.getBoundingClientRect(); put(s.bet, x < 50 ? p.right + 54 : p.left - 54, p.top + p.height / 2); });
-  const top = spots.find((s, i) => i && ring[i][0] === 50); if (top) { const p = top.plate.getBoundingClientRect(); if (mid.top - p.bottom >= 34) put(top.bet, cx, (mid.top + p.bottom) / 2); else put(top.bet, p.right + 58, p.top + p.height / 2); }
+  const top = spots.find((s, i) => i && ring[i][0] === 50); if (top) { const p = top.plate.getBoundingClientRect(); if (mid.top - p.bottom >= 44) put(top.bet, cx, (mid.top + p.bottom) / 2); else put(top.bet, Math.min(T.right - 39, p.right + 47), p.top + p.height / 2); }
+  if (snap) placeDealer();
+}
+function placeDealer() {
+  const table = $("#table").getBoundingClientRect(), button = $("#btn");
+  const seat = spot(btnSeat(snap.n)), side = seat.root.classList.contains("side");
+  const p = (side ? seat.cards : seat.plate).getBoundingClientRect();
+  const left = (p.left + p.right) / 2 < table.left + table.width / 2;
+  const x = side && left ? p.right + 18 : p.left - 18;
+  button.style.left = Math.max(16, Math.min(table.width - 16, x - table.left)) + "px";
+  button.style.top = p.top + p.height / 2 - table.top + "px";
+  button.classList.add("on");
 }
 function seats() {
   $("#seats").innerHTML = ""; spots = Array.from({ length: players }, (_, i) => {
@@ -133,8 +154,8 @@ async function hand() {
   turn(null);
   try {
     const back = !!game.live, s = await (back ? game.resume() : game.deal()); if (my !== round) return; layout(); snap = s; keep(); fast = back; const first = upNext(s); first?.catch(() => {});
-    const n = s.n, b = spot(btnSeat(n)).root, r = b.getBoundingClientRect(), t = $("#table").getBoundingClientRect(), left = r.left + r.width / 2 < t.left + t.width * .6, el = $("#btn"), pl = b.querySelector(".plate").getBoundingClientRect(), tall = t.width < 600;
-    const bx = (tall && players > 2 && !left ? pl.left - 16 : left ? (tall && players > 2 && b.classList.contains("side") ? pl.right + 16 : pl.left - 20) : pl.right + 20); el.style.left = Math.max(18, Math.min(t.width - 18, bx - t.left)) + "px"; el.style.top = pl.top + pl.height / 2 - t.top + "px"; el.classList.add("on");
+    const n = s.n;
+    placeDealer();
     money(parse("")); let i = 0;
     // A resumed or reduced-motion hand skips the deal. The player must
     // see both cards by the time the betting controls become available.
@@ -157,7 +178,15 @@ async function hand() {
 }
 /** Let opponents act until it is your turn or the hand ends. The next opponent starts thinking while the
     last move is still being shown; `next` is a move already under way. */
-const upNext = (s) => { const g = read(s.action, s.n, s.t); return game.step && !g.over && g.turn !== s.seat ? game.step() : null; };
+const upNext = (s) => {
+  const g = read(s.action, s.n, s.t);
+  if (g.over) return null;
+  if (g.turn !== s.seat) return game.step?.() ?? null;
+  // Start the next street's search during the deal. Only the visible board
+  // and betting history go to the worker. A raise can still cause a re-solve.
+  if (s.action.endsWith("/")) game.prepareStreet?.();
+  return null;
+};
 async function flow(my, next) {
   while (next && my === round) { turn(spot(parse(snap.action).turn), true);
     const started = performance.now();
@@ -393,7 +422,8 @@ const legacy = query.get("model") || query.get("bot");
 const requested = PLAYERS.find(p => p.id === legacy || p.mode === query.get("mode")) ?? PLAYERS[0];
 const count = Number(query.get("players"));
 sit(requested, false, Number.isInteger(count) && count >= 2 && count <= requested.max ? count : 2);
-addEventListener("resize", layout);
+// Grid, safe-area and header changes can settle after a viewport resize.
+new ResizeObserver(layout).observe($("#table"));
 document.fonts.ready.then(layout);
 
 // Keep both the seat selection and the current hand intact while reading.

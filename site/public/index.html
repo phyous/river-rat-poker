@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" as="font" href="./assets/newsreader.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./release.css?v=headsup-2">
+  <link rel="stylesheet" href="./release.css?v=play-3">
   <script src="./release.js?v=headsup-2" defer></script>
 </head>
 <body id="top">
@@ -107,7 +107,7 @@
         <p>The big blind is a forced bet that sets the stakes. A score of +10 bb/100 means the player won ten big blinds every hundred hands on average. Higher is better.</p>
         <p>The 95% intervals show uncertainty from the finite number of hands in each match. Even a long match can leave the order of two players uncertain.</p>
         <p>Each engine played Slumbot separately. The matches took place at different times, with different preparation and time limits. RiverRat studied Slumbot’s betting habits, so its edge can change against another opponent.</p>
-        <p>We benchmark the research engine. The playground runs RiverRat on your device. Its win rate hasn’t been measured separately.</p>
+        <p>RiverRat searches more possible plays during benchmarking than in the browser. The playground’s win rate hasn’t been measured separately.</p>
         <a class="read" href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details and sources <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
       </div>
     </details>
@@ -126,7 +126,7 @@
       <p class="hint">You raise to 250. RiverRat has posted the 100-chip big blind.</p>
       <div class="switch" role="group" aria-label="RiverRat’s cards">
         <button aria-pressed="true" data-hand="different" aria-label="Different suits, ace of spades and five of diamonds">
-          <span class="cards" aria-hidden="true"><span>A<svg><use href="#spade"/></svg></span><span class="red">5<svg><use href="#diamond"/></svg></span></span>
+          <span class="cards" aria-hidden="true"><span>A<svg><use href="#spade"/></svg></span><span class="diamond">5<svg><use href="#diamond"/></svg></span></span>
           Different suits
         </button>
         <button aria-pressed="false" data-hand="same" aria-label="Same suit, ace of spades and five of spades">
@@ -179,7 +179,7 @@
       <h2>Take a seat</h2>
       <p>Play one-on-one. After a hand, open <strong>What it was thinking</strong> to see which moves RiverRat considered.</p>
       <a class="primary" href="./play.html"><svg class="icon" aria-hidden="true"><use href="#playcards"/></svg> Play RiverRat</a>
-      <p class="note">Play chips only. No account needed. Complex moves can take over a minute.</p>
+      <p class="note">Play chips only. No account needed. Runs in your browser.</p>
     </div>
   </section>
 </main>

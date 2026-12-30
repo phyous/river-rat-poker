@@ -73,11 +73,10 @@ figcaption { font-size:32px; margin-bottom:6px }
 .switch button[aria-pressed="true"] { color:white; background:var(--forest) }
 .prob { display:flex; align-items:center; gap:16px; padding:9px 0 }
 .prob>span { width:117px; font-weight:550 }
-.cards { color:var(--ink); position:relative; height:36px; display:inline-flex; align-items:center; width:46px; flex-shrink:0; line-height:1; font-size:13px; font-weight:700 }
-.cards span { display:flex; width:24px; height:34px; border-radius:3px; border:1px solid #d9d4c6; box-shadow:0 1px 1px #0001; background:#fffefa; align-items:center; justify-content:center; flex-direction:column; transform:rotate(-8deg); gap:2px }
-.cards span+span { transform:rotate(7deg); margin-left:-4px }
-.cards .red { color:#ba3e27 }
-.cards svg { width:11px; height:11px; fill:currentColor }
+.cards { display:inline-flex; gap:3px; color:#15181b; flex-shrink:0 }
+.cards span { display:flex; width:25px; height:35px; border-radius:2.5px; box-shadow:0 0 0 1px #0001,0 1px 2px #0002; background:linear-gradient(155deg,#fff 42%,#f7f4ed); align-items:center; justify-content:center; flex-direction:column; gap:1px; font:735 16px/1 DM,system-ui,sans-serif; font-variant-numeric:lining-nums tabular-nums }
+.cards .diamond { color:#1f5fbf }
+.cards svg { width:14.5px; height:14.5px; fill:currentColor }
 .prob b { text-align:right; width:3.5em; font-weight:600 }
 .scale { flex:1; height:7px; background:#dfdcd0; overflow:hidden; border-radius:50px }
 .scale span { display:block; height:100%; width:var(--value); background:#296251; transition:width .3s ease; border-radius:50px }
