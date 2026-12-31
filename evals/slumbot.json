@@ -1,11 +1,16 @@
 {
-  "player": "RiverRat",
   "opponent": "Slumbot",
-  "status": "pending",
   "planned_hands": 57600,
-  "unit": "bb/100",
+  "player": "RiverRat",
   "primary": "adjusted",
   "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-2.md",
+  "reason": "stopped",
+  "status": "incomplete",
+  "unit": "bb/100",
+  "last_checkpoint_slots": 15798,
+  "last_checkpoint_hands": 15796,
+  "last_checkpoint_missing_slots": 2,
+  "score_withheld": true,
   "comparisons": {
     "adjusted": [
       {

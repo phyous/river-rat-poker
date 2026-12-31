@@ -6,7 +6,7 @@ RiverRat is a poker AI that plays one-on-one no-limit Texas hold’em. It specia
 
 ## Against Slumbot
 
-RiverRat’s new match covers **57,600 fresh hands**. We will publish a score once we verify the entire match.
+The second match stopped during a safety check. The last checkpoints recorded 15,796 hands and two missing slots out of 57,600 planned. The rules require a complete match, so we withheld the score.
 
 [Match details and published comparisons](evals/README.md) · [Preregistered plan](evals/slumbot-plan-2.md)
 

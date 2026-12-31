@@ -1,6 +1,6 @@
 # Poker AIs vs. Slumbot
 
-RiverRat’s new match covers **57,600 fresh hands**. We will publish a score once we verify the entire match.
+The second match stopped during a safety check. The last checkpoints recorded 15,796 hands and two missing slots out of 57,600 planned. The rules require a complete match, so we withheld the score.
 
 [Slumbot](https://www.slumbot.com/) is a public poker bot that won the 2018 Annual Computer Poker Competition. Each team played it separately. RiverRat studied Slumbot’s past bets. The browser [playground](https://phyous.github.io/river-rat-poker/play.html) runs a shorter search than the research engine and has no separate measured win rate.
 
@@ -8,7 +8,7 @@ RiverRat’s new match covers **57,600 fresh hands**. We will publish a score on
 
 The [first attempt](slumbot-plan.md) ended without a completion record. Its last periodic checkpoints covered 15,210 of 57,600 scheduled hands. We withheld that score and excluded every hand from the [new match](slumbot-plan-2.md). See the [machine-readable summary](slumbot.json).
 
-The new match uses 48 sessions of 1,200 hands. Players alternate seats and start each hand with 20,000 chips at blinds of 50 and 100. There is no rake. The main score averages the net payout across every legal way to finish a called all-in before the river. Other hands keep their actual payouts. The raw return counts chips as dealt.
+The second plan called for 48 sessions of 1,200 hands. Players alternate seats and start each hand with 20,000 chips at blinds of 50 and 100. There is no rake. The main score averages the net payout across every legal way to finish a called all-in before the river. Other hands keep their actual payouts. The raw return counts chips as dealt.
 
 ## Published comparisons
 
