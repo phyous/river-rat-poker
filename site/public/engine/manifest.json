@@ -6,7 +6,8 @@
       "pre": "pre-ecd3016e5e.gz",
       "flop": "flop-9e7c3d6541.gz",
       "turn": "turn-84e816012a.gz",
-      "wasm": "wasm-e5805e0d95.gz"
+      "wasm": "wasm-e5805e0d95.gz",
+      "wasmt": "wasmt-8dfb4a3af6.gz"
     },
     "tournament": {
       "wasm": "wasm-7c44bb97b2.gz",
