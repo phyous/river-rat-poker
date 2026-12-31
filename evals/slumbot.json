@@ -1,16 +1,121 @@
 {
-  "opponent": "Slumbot",
-  "planned_hands": 57600,
   "player": "RiverRat",
-  "primary": "adjusted",
-  "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-2.md",
-  "reason": "stopped",
-  "status": "incomplete",
+  "opponent": "Slumbot",
+  "status": "complete",
   "unit": "bb/100",
-  "last_checkpoint_slots": 15798,
-  "last_checkpoint_hands": 15796,
-  "last_checkpoint_missing_slots": 2,
-  "score_withheld": true,
+  "primary": "adjusted",
+  "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-3.md",
+  "planned_hands": 57600,
+  "hands": 57600,
+  "unresolved": 0,
+  "left_out": 0,
+  "unplayed": 0,
+  "ended": "complete",
+  "results": {
+    "adjusted": {
+      "hands": 57600,
+      "mean": 18.59429891700176,
+      "sd": 1728.3535374319729,
+      "se": 7.20147307263322,
+      "ci95": [
+        4.479411694640646,
+        32.70918613936287
+      ],
+      "lower95": 6.747875712520111,
+      "unresolved_range": [
+        18.59429891700176,
+        18.59429891700176
+      ],
+      "blocks": {
+        "n": 576,
+        "se": 7.340859591660105,
+        "ci95": [
+          4.206214117347953,
+          32.98238371665556
+        ],
+        "lower95": 6.518584888720886
+      },
+      "big_blind": {
+        "n": 28800,
+        "mean": -14.952558947217058,
+        "se": 9.608591773024349
+      },
+      "button": {
+        "n": 28800,
+        "mean": 52.141156781220566,
+        "se": 10.72591574122682
+      },
+      "first_half": {
+        "n": 28800,
+        "mean": 4.907933913409456,
+        "se": 10.33536270969941
+      },
+      "second_half": {
+        "n": 28800,
+        "mean": 32.28066392059406,
+        "se": 10.030739173793382
+      }
+    },
+    "raw": {
+      "hands": 57600,
+      "mean": 22.186527777777776,
+      "sd": 1823.9712703764533,
+      "se": 7.599880293235222,
+      "ci95": [
+        7.290762403036743,
+        37.08229315251881
+      ],
+      "lower95": 9.684724695405837,
+      "unresolved_range": [
+        22.186527777777776,
+        22.186527777777776
+      ],
+      "blocks": {
+        "n": 576,
+        "se": 7.79148007295282,
+        "ci95": [
+          6.91522683479025,
+          37.457828720765306
+        ],
+        "lower95": 9.369543057770388
+      },
+      "big_blind": {
+        "n": 28800,
+        "mean": -10.544027777777778,
+        "se": 10.184419683464418
+      },
+      "button": {
+        "n": 28800,
+        "mean": 54.91708333333333,
+        "se": 11.280067865481843
+      },
+      "first_half": {
+        "n": 28800,
+        "mean": 9.409756944444444,
+        "se": 10.9834363201895
+      },
+      "second_half": {
+        "n": 28800,
+        "mean": 34.963298611111114,
+        "se": 10.506641837323498
+      }
+    }
+  },
+  "verification": {
+    "replayed_hands": 288,
+    "replayed_decisions": 856,
+    "all_ins": 95,
+    "runouts": 25709838
+  },
+  "comparison": {
+    "opponent": "GTO Wizard Dynamic",
+    "difference": -0.8057010829982403,
+    "se": 8.328525566648658,
+    "ci95": [
+      -17.12961119362961,
+      15.51820902763313
+    ]
+  },
   "comparisons": {
     "adjusted": [
       {
@@ -58,11 +163,20 @@
       }
     ]
   },
-  "previous_attempt": {
-    "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md",
-    "planned_hands": 57600,
-    "status": "interrupted",
-    "last_checkpoint_hands": 15210,
-    "included_hands": 0
-  }
+  "previous_attempts": [
+    {
+      "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan.md",
+      "planned_hands": 57600,
+      "status": "interrupted",
+      "last_checkpoint_hands": 15210,
+      "included_hands": 0
+    },
+    {
+      "protocol": "https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-2.md",
+      "planned_hands": 57600,
+      "status": "interrupted",
+      "last_checkpoint_hands": 15796,
+      "included_hands": 0
+    }
+  ]
 }

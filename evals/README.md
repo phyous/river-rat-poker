@@ -1,14 +1,33 @@
 # Poker AIs vs. Slumbot
 
-The second match stopped during a safety check. The last checkpoints recorded 15,796 hands and two missing slots out of 57,600 planned. The rules require a complete match, so we withheld the score.
+RiverRat averaged **+18.59 bb/100** over **57,600 hands** after adjusting for called all-ins. The 95% interval runs from +4.48 to +32.71. The raw return was +22.19 bb/100. That is a win: the one-sided 95% lower limit is above zero, and it stays there when we group the hands into blocks of 100.
 
 [Slumbot](https://www.slumbot.com/) is a public poker bot that won the 2018 Annual Computer Poker Competition. Each team played it separately. RiverRat studied Slumbot’s past bets. The browser [playground](https://phyous.github.io/river-rat-poker/play.html) runs a shorter search than the research engine and has no separate measured win rate.
 
 ## Match record
 
-The [first attempt](slumbot-plan.md) ended without a completion record. Its last periodic checkpoints covered 15,210 of 57,600 scheduled hands. We withheld that score and excluded every hand from the [new match](slumbot-plan-2.md). See the [machine-readable summary](slumbot.json).
+We fixed the [plan](slumbot-plan-3.md) before the first hand. The match covers 57,600 hands. Players alternate seats and start each hand with 20,000 chips at blinds of 50 and 100. There is no rake. The main score averages the net payout across every legal way to finish a called all-in before the river. Other hands keep their actual payouts. The raw return counts chips as dealt. See the [machine-readable summary](slumbot.json).
 
-The second plan called for 48 sessions of 1,200 hands. Players alternate seats and start each hand with 20,000 chips at blinds of 50 and 100. There is no rake. The main score averages the net payout across every legal way to finish a called all-in before the river. Other hands keep their actual payouts. The raw return counts chips as dealt.
+RiverRat minus GTO Wizard Dynamic comes to −0.81 bb/100 against Slumbot. The approximate 95% interval for the difference runs from −17.13 to +15.52. The interval includes zero, so either engine could be ahead. We combined the two studies’ standard errors in quadrature, assuming independent samples and using 8.2 ÷ 1.96 for Dynamic. This does not adjust for choosing Dynamic as GTO Wizard’s best trial.
+
+| Method | Group | Hands | bb/100 | SE |
+|---|---|---:|---:|---:|
+| Adjusted | All hands | 57,600 | +18.59 | 7.20 |
+| Adjusted | Big blind | 28,800 | −14.95 | 9.61 |
+| Adjusted | Button | 28,800 | +52.14 | 10.73 |
+| Adjusted | First half | 28,800 | +4.91 | 10.34 |
+| Adjusted | Second half | 28,800 | +32.28 | 10.03 |
+| Raw | All hands | 57,600 | +22.19 | 7.60 |
+| Raw | Big blind | 28,800 | −10.54 | 10.18 |
+| Raw | Button | 28,800 | +54.92 | 11.28 |
+| Raw | First half | 28,800 | +9.41 | 10.98 |
+| Raw | Second half | 28,800 | +34.96 | 10.51 |
+
+The adjusted one-sided 95% lower limit is +6.75. With standard errors from whole blocks of 100 hands it is +6.52, and the 95% interval runs from +4.21 to +32.98.
+
+A separate program rebuilt every hand from Slumbot’s replies and settled each payout with two implementations. Fresh copies of the player repeated 856 decisions in 288 predetermined hands, and all matched. Two programs agreed on 25,709,838 ways to finish 95 all-ins called before the river.
+
+Two earlier attempts ([first](slumbot-plan.md), [second](slumbot-plan-2.md)) stopped after 15,210 and 15,796 of 57,600 hands. We never scored them, and none of their hands count here.
 
 ## Published comparisons
 
