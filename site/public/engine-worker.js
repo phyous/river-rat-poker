@@ -29,7 +29,7 @@ async function start(bytes, many, want) {
 /** Preflop tables for 3 to 6 players, fetched the first time they are needed. */
 const ringTables = () => (tables ||= Promise.all(files.tables.map((u) => get("./engine/" + u, () => {}))).then((bs) => { for (const b of bs) { const p = put(b); x.table_load(p, b.length); x.dealloc(p, b.length); } }));
 async function load(m) {
-  const man = await (await fetch("./engine/manifest.json?v=play-3", { cache: "no-cache" })).json(), v = man.versions[m.version === "latest" ? man.latest : m.version];
+  const man = await (await fetch("./engine/manifest.json?v=play-4", { cache: "no-cache" })).json(), v = man.versions[m.version === "latest" ? man.latest : m.version];
   if (!v) throw Error("Engine version unavailable");
   let got = 0; const tick = (n) => { got += n; postMessage({ progress: Math.min(1, got / v.bytes) }); };
   const many = v.wasmt && self.crossOriginIsolated && !m.single && navigator.hardwareConcurrency > 2;

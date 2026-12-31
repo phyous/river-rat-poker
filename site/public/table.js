@@ -1,5 +1,5 @@
 import { parse as read, tokens, rank, button as btnSeat, smallBlind, STACK, BB } from "./rules.js";
-import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=play-3";
+import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=play-4";
 const $ = (s) => document.querySelector(s), sleep = (ms) => new Promise((r) => setTimeout(r, (still ? 0.3 : fast ? 0.35 : 1) * ms));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches, num = (n) => Math.round(n).toLocaleString("en-US");
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("rr." + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("rr." + k, JSON.stringify(v)); } catch {} } };
@@ -112,11 +112,17 @@ function totalScore(p) {
   const b = p.legacy && store.get("rec." + p.legacy, null);
   return b ? { n: a.n + b.n, w: a.w + b.w } : a;
 }
+// RiverRat is played for all the chips unless this option is on.
+const freshHands = (p) => p.max === 2 && store.get("fresh", false);
+const ownSlot = (p, k) => `game.${p.id}.${p.max === 2 && !freshHands(p) ? "full" : k}`;
 const slot = (p = who, k = players) => {
-  const current = `game.${p.id}.${k}`;
-  if (!p.legacy || store.get(current, null)?.live) return current;
+  const own = ownSlot(p, k), current = `game.${p.id}.${k}`;
+  if (store.get(own, null)) return own;
+  // A hand saved before games carried over becomes the first hand of one.
+  if (store.get(current, null)?.live) return current;
+  if (!p.legacy) return own;
   const previous = `game.${p.legacy}.${k}`;
-  return store.get(previous, null)?.live ? previous : current;
+  return store.get(previous, null)?.live ? previous : own;
 };
 let activeSlot;
 const keep = () => game?.save && store.set(activeSlot, game.save());
@@ -297,7 +303,7 @@ addEventListener("keydown", (e) => { if (document.querySelector("dialog[open]") 
 
 /* ---- dialogs ---- */
 function think() {
-  const nm = (o, st, i, all) => (o === "f" ? "Fold" : o === "k" ? "Check" : o === "c" ? "Call" : `${+o.slice(1) >= snap.t?.stacks[0] - 1 ? "All in" : (all.some((x) => x.a === "f") ? "Raise " : "Bet ") + num(+o.slice(1))}`);
+  const nm = (o, st, i, all) => (o === "f" ? "Fold" : o === "k" ? "Check" : o === "c" ? "Call" : `${+o.slice(1) >= (snap.n === 2 && snap.t ? Math.min(...snap.t.stacks) : snap.t?.stacks[0]) - 1 ? "All in" : (all.some((x) => x.a === "f") ? "Raise " : "Bet ") + num(+o.slice(1))}`);
   $("#think").innerHTML = `<p>The bars show how often the engine would choose each move with its cards. The highlighted move is the one it played.</p>` + snap.thoughts.map((t) => `<section><h3>${snap.n > 2 ? `${spot(t.seat).name} (${show(snap.cards[t.seat])}), ` : ""}${["before the flop", "flop", "turn", "river"][t.street]}</h3>${t.options.filter((o) => o.p >= .005 || o.a === t.move).map((o, i, a) => `<div class="${o.a === t.move ? "did" : ""}"><span>${nm(o.a, t.street, i, a)}</span><i style="width:${Math.max(1, o.p * 100)}%"></i><em>${Math.round(o.p * 100)}%</em></div>`).join("")}</section>`).join("");
   $("#review").showModal();
 }
@@ -327,22 +333,27 @@ function list() {
     store.set("rise", up.checked);
     if (game?.chips && game.chips[0] && game.winner() < 0) { game.rising = up.checked; keep(); score(); }
   };
+  const fresh = $("#fresh");
+  fresh.checked = store.get("fresh", false);
+  fresh.parentElement.hidden = want > 2;
+  fresh.onchange = () => { store.set("fresh", fresh.checked); list(); };
   $("#list").replaceChildren();
   for (const p of PLAYERS) {
     if (want > p.max) continue;
     const saved = store.get(slot(p, want), null);
+    const whole = p.max > 2 || !freshHands(p); // chips carry over between hands
     const row = document.createElement("div");
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.player = p.id;
     const badge = p.max === 2 ? "<small>Heads-up</small>" : "";
     b.innerHTML = `<svg class="suit ${p.suit}" viewBox="0 0 32 32" aria-hidden="true"><path d="${SUIT[p.suit]}"/></svg>
-      <b>${p.name}${badge}</b><span>${p.text}</span>
+      <b>${p.name}${badge}</b><span>${whole ? p.text : p.freshText}</span>
       <svg class="arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>`;
     let state;
     if (saved) {
-      state = p.max > 2 ? `Resume hand ${saved.hands + 1} · ${num(saved.chips[0])} chips` : "Resume hand";
-    } else if (p.max > 2) {
+      state = p.max > 2 || saved.version === "game" ? `Resume hand ${saved.hands + 1} · ${num(saved.chips[0])} chips` : "Resume hand";
+    } else if (whole) {
       const w = store.get("wins." + p.id, null);
       if (w?.n) state = `${w.w} of ${w.n} game${w.n > 1 ? "s" : ""} won`;
     } else {
@@ -362,7 +373,7 @@ function list() {
       fresh.className = "fresh";
       fresh.textContent = "Start over";
       fresh.onclick = () => {
-        if (confirm(p.max === 2 ? "Discard your saved hand and start over?" : "Discard your tournament and start over?")) {
+        if (confirm(whole ? "Discard your saved game and start over?" : "Discard your saved hand and start over?")) {
           $("#pick").close();
           sit(p, true, want);
         }
@@ -388,16 +399,18 @@ async function sit(p, fresh = false, count = players, dealer) {
   activeSlot = slot();
   if (fresh) {
     store.set(activeSlot, null);
-    activeSlot = `game.${p.id}.${players}`;
+    activeSlot = ownSlot(p, players);
   }
   const saved = store.get(activeSlot, null);
+  const carried = saved?.version === "riverrat" && !freshHands(p);
+  if (carried) { store.set(activeSlot, null); activeSlot = ownSlot(p, players); store.set(activeSlot, saved); }
   $("#btn").classList.remove("on");
   seats();
   controls(null);
   $("#board").innerHTML = $("#pot").innerHTML = "";
-  game = p.make(players, saved);
-  if (!saved && dealer != null) game.table.dealer = dealer;
-  if (game.chips && !saved) game.rising = store.get("rise", true);
+  game = p.make(players, saved, freshHands(p));
+  if (!saved && dealer != null) (game.table ?? game).dealer = dealer;
+  if (game.chips && (!saved || carried)) game.rising = store.get("rise", true);
   standings();
   score();
   turn(players === 2 ? spots[1] : null, true);

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1916">
 <title>Play RiverRat · No-limit hold’em</title>
-<meta name="description" content="Play heads-up no-limit hold’em against RiverRat. The engine runs in your browser, with 20,000 play chips per hand.">
+<meta name="description" content="Play heads-up no-limit hold’em against RiverRat. The engine runs in your browser, starting with 20,000 play chips each.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./table.css?v=play-3">
+<link rel="stylesheet" href="./table.css?v=play-4">
 </head>
 <body>
 <header>
@@ -48,7 +48,8 @@
     <p>No-limit Texas hold’em with 20,000 play chips per seat.</p>
     <fieldset id="count"><legend>Players, including you</legend></fieldset>
     <div id="list"></div>
-    <label class="check"><input type="checkbox" id="rise"> Raise blinds every 10 hands in tournament and practice games</label>
+    <label class="check"><input type="checkbox" id="rise"> Raise blinds every 10 hands</label>
+    <label class="check"><input type="checkbox" id="fresh"> Start every hand with 20,000 chips against RiverRat</label>
     <div class="more"><a href="./">← Model card</a><a href="https://www.slumbot.com/" target="_blank" rel="noopener noreferrer">Play on Slumbot ↗</a></div>
   </form>
 </dialog>
@@ -82,13 +83,14 @@
   </section>
   <details>
     <summary>What did RiverRat learn from Slumbot?</summary>
-    <p>RiverRat studied how Slumbot bets with different hands. It uses those patterns to estimate which cards a bet might represent. Its training stays fixed while you play.</p>
+    <p>RiverRat studied how Slumbot bets with different hands. When you both have 20,000 chips, it uses those patterns to estimate which cards a bet might represent. At other stack sizes it relies on what it learned by playing against itself. Its training stays fixed while you play.</p>
     <p>RiverRat thinks on your device as the cards are dealt. It searches fewer possible plays here so you can play at a faster pace.</p>
   </details>
   <details>
     <summary>How do I keep score?</summary>
-    <p>In heads-up play, you both start each hand with 20,000 chips. The dealer button alternates. The score at the top tracks your total winnings or losses in big blinds. One big blind is 100 chips.</p>
-    <p>Tournament and practice games use separate opponents. Your chips carry over between hands and you play until one player has them all. Your browser saves each game separately.</p>
+    <p>You and RiverRat each start with 20,000 chips. Your chips carry over between hands, and you play until one of you has them all. Blinds start at 50 and 100 and go up every 10 hands. You can turn that off under <strong>Game modes</strong>.</p>
+    <p>To start every hand with 20,000 chips instead, choose that option under <strong>Game modes</strong>. The score at the top then tracks your total winnings or losses in big blinds. One big blind is 100 chips.</p>
+    <p>Tournament and practice games use separate opponents. Your browser saves each game separately.</p>
   </details>
   <details>
     <summary>What does bb/100 mean?</summary>
@@ -98,5 +100,5 @@
   <p class="tip">After a hand against RiverRat, choose <strong>What it was thinking</strong> to see the moves it considered and how often it would play each one.</p>
 </dialog>
 <dialog id="review" aria-labelledby="thought-title"><form method="dialog"><h2 id="thought-title">What it was thinking</h2><div id="think"></div><button class="act main">Back to the table</button></form></dialog>
-<script type="module" src="./table.js?v=play-3"></script>
+<script type="module" src="./table.js?v=play-4"></script>
 </body></html>

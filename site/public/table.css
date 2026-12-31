@@ -148,7 +148,7 @@ dialog a:hover,.seat-heading .guide-open:hover{color:var(--accent);text-decorati
 #count span{display:grid;place-items:center;height:42px;border-radius:8px;border:1px solid #c9cec4;font-weight:600;font-size:16px}
 #count label:hover span{background:#e8e9df}#count label :checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}#count :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:700px){#table:not([data-n="2"]) .opp .plate{min-width:88px;padding:3px 8px;margin-top:5px}#table:not([data-n="2"]) .opp .plate b{font-size:14px}#table:not([data-n="2"]) .opp .plate span{font-size:15px}#table[data-n="5"],#table[data-n="6"],#table[data-n="4"]{width:100%}dialog{padding:22px 20px}#list [data-player]{padding:11px 0;gap:3px 10px;grid-template-columns:22px 1fr auto}#list .suit{width:21px}#list .fresh{margin-left:32px}}
-.check{display:flex;gap:10px;align-items:center;margin:16px 0 20px;cursor:pointer;font-size:14px}.check input{flex:none;width:17px;height:17px;accent-color:var(--ink);margin:0;cursor:pointer}
+.check[hidden]{display:none!important}.check+.check{margin-top:-8px}.check{display:flex;gap:10px;align-items:center;margin:16px 0 20px;cursor:pointer;font-size:14px}.check input{flex:none;width:17px;height:17px;accent-color:var(--ink);margin:0;cursor:pointer}
 .seat.out{opacity:.38;filter:grayscale(1)}.seat.out .plate span{color:var(--dim)}
 #table.won .seat.me .plate{box-shadow:0 0 0 3px var(--brass),0 0 60px 14px #d9a44188}
 @media (max-width:700px){#score .wide{display:none}}

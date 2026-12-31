@@ -6,9 +6,9 @@ The [model card](https://phyous.github.io/river-rat-poker/) and [playground](htt
 
 From this directory, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` and visit [the local site](http://127.0.0.1:8000/). You need a modern browser with WebAssembly SIMD and gzip decompression. No account or game server is required.
 
-Opening the playground seats you across from RiverRat. Each player starts with 20,000 chips and the blinds are 50 and 100. RiverRat starts calculating during the deal. Your hands and scores stay on your device. The table menu also offers tournament and practice games for two to six players.
+Opening the playground seats you across from RiverRat. Each player starts with 20,000 chips and the blinds start at 50 and 100. Chips carry over between hands until one player has them all. An option in the table menu deals 20,000 fresh chips every hand instead. RiverRat starts calculating during the deal. Your hands and scores stay on your device. The table menu also offers tournament and practice games for two to six players.
 
-The [manifest](public/engine/manifest.json) selects RiverRat for heads-up play. It downloads about 23 MB of compressed WebAssembly and network weights. GitHub Pages runs the single-threaded build. Common opening decisions are precomputed. The browser uses the same learned weights with a smaller search budget for other openings, flops and turns. Its decisions can differ from benchmark play. The [opening example test](test_specialist.mjs) uses the same files as the playground.
+The [manifest](public/engine/manifest.json) selects RiverRat for heads-up play. It downloads about 23 MB of compressed WebAssembly and network weights. GitHub Pages runs the single-threaded build. Common opening decisions are precomputed for 20,000-chip stacks. At other stack sizes the same networks and solver play without the tables and habits learned for that depth. The browser uses the same learned weights with a smaller search budget for other openings, flops and turns. Its decisions can differ from benchmark play. The [opening example test](test_specialist.mjs) uses the same files as the playground.
 
 ## Check the site
 

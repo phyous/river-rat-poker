@@ -3,7 +3,7 @@
 import { parse, payout, tokens, rank, R, S, STACK, BB, cardNo } from "./rules.js";
 
 class Engine {
-  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=play-3", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
+  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=play-4", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
     this.w.onmessage = ({ data }) => { if (data.progress != null) return this.onprogress?.(data.progress); const f = this.wait.get(data.id); this.wait.delete(data.id); data.error ? f[1](Error(data.error)) : f[0](data); };
     this.w.onerror = (e) => { for (const f of this.wait.values()) f[1](Error(e.message || "engine stopped")); this.wait.clear(); this.dead = true; }; }
   call(op, a = {}) { const id = ++this.n; return new Promise((y, n) => { this.wait.set(id, [y, n]); this.w.postMessage({ id, op, ...a }); }); }
@@ -117,8 +117,17 @@ export class Station {
     return { move: g.toCall ? "c" : "k" };
   }
 }
-// Heads-up matches reuse the local dealer. Each player gets 20,000
-// chips every hand and the dealer button alternates between them.
+/** RiverRat for all the chips: the default game. Your stack carries over until one of you has everything. */
+class Game extends Local {
+  constructor(saved) { super(new Solver("riverrat"), 2, saved); }
+  save() { return { ...super.save(), version: "game" }; }
+  // The search for a new street starts during its deal, so nothing is left to do once it is your turn.
+  prepareStreet() { super.ponder(); }
+  ponder() {}
+}
+
+// The other way to play RiverRat: each player gets 20,000 chips
+// every hand and the dealer button alternates between them.
 class Match {
   constructor(version, saved) {
     this.version = version;
@@ -158,8 +167,12 @@ const prior = previousSlot();
 export const PLAYERS = [
   {
     id: "riverrat", legacy: prior, name: "RiverRat", names: ["RiverRat"], max: 2, suit: "s",
-    text: "Play one-on-one with 20,000 fresh chips each hand.",
-    make: (_, saved) => new Match(saved?.live && (!saved.version || saved.version === "resume") ? "resume" : "riverrat", saved)
+    text: "Play one-on-one until one of you has all the chips.",
+    freshText: "Play one-on-one with 20,000 fresh chips each hand.",
+    make: (_, saved, fresh) => {
+      if (saved?.live && (!saved.version || saved.version === "resume")) return new Match("resume", saved);
+      return fresh ? new Match("riverrat", saved) : new Game(saved);
+    }
   },
   {
     id: "rat", mode: "tournament", name: "Tournament", names: ["Alex", "Blair", "Sam", "Lee", "Quinn"], max: 6, suit: "h",
