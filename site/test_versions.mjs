@@ -13,6 +13,7 @@ try {
   });
   await page.addInitScript(() => {
     Math.random = () => 0; // A new match would start in the big blind again.
+    if (localStorage.getItem("rr.auto") === null) localStorage.setItem("rr.auto", "false"); // deal by hand here
     if (sessionStorage.getItem("fixture")) return;
     sessionStorage.setItem("fixture", "1");
     const live = {
@@ -84,6 +85,7 @@ try {
   await back.addInitScript(live => {
     if (sessionStorage.getItem("fixture")) return;
     sessionStorage.setItem("fixture", "1");
+    localStorage.setItem("rr.auto", "false");
     localStorage.setItem("rr.game.riverrat.2", JSON.stringify({version:"riverrat", chips:[20000,20000], dealer:0, hands:0, rising:false, out:[], live}));
   }, live);
   const saved = key => back.evaluate(k => JSON.parse(localStorage.getItem("rr."+k)), key);

@@ -3,7 +3,7 @@
 import { parse, payout, tokens, rank, R, S, STACK, BB, cardNo } from "./rules.js";
 
 class Engine {
-  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=play-4", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
+  constructor(version) { this.w = new Worker(new URL("./engine-worker.js?v=play-5", import.meta.url)); this.n = 0; this.wait = new Map(); this.version = version;
     this.w.onmessage = ({ data }) => { if (data.progress != null) return this.onprogress?.(data.progress); const f = this.wait.get(data.id); this.wait.delete(data.id); data.error ? f[1](Error(data.error)) : f[0](data); };
     this.w.onerror = (e) => { for (const f of this.wait.values()) f[1](Error(e.message || "engine stopped")); this.wait.clear(); this.dead = true; }; }
   call(op, a = {}) { const id = ++this.n; return new Promise((y, n) => { this.wait.set(id, [y, n]); this.w.postMessage({ id, op, ...a }); }); }
@@ -11,6 +11,27 @@ class Engine {
 }
 const engines = {};
 const engine = (v) => (engines[v] && !engines[v].dead ? engines[v] : (engines[v] = new Engine(v)));
+/** Goes over your hands while you play, in an engine of its own so RiverRat never has to wait for it. */
+export class Coach {
+  constructor() { this.hands = []; }
+  /** A new hand. The engine hears of it with its first decision. */
+  start(me, hole, t) { this.hands.push({ open: { me, cards: hole.map(cardNo), stack: Math.min(...t.stacks), sb: t.sb, bb: t.bb, level: 1 }, jobs: [] }); }
+  look(c) { return new Promise((yes, no) => { this.hands.at(-1).jobs.push({ c, yes, no }); this.run(); }); }
+  /** One decision at a time, the latest hand first. A failure ends this engine and skips the rest of that hand. */
+  async run() {
+    if (this.busy) return; this.busy = true;
+    for (let h; (h = [...this.hands].reverse().find((x) => x.jobs.length));) {
+      const { c, yes, no } = h.jobs.shift();
+      try {
+        if (!this.e || this.e.dead) { this.e = new Engine("riverrat"); this.now = null; }
+        const e = this.e; await e.load(() => {});
+        if (this.now !== h) { await e.call("coachNew", h.open); this.now = h; }
+        yes((await e.call("coach", { action: c.told, board: c.cards.map(cardNo) })).lesson);
+      } catch (err) { if (this.e) { this.e.dead = true; this.e.w.terminate(); } no(err); for (const x of h.jobs.splice(0)) x.no(err); }
+    }
+    this.hands = this.hands.slice(-1); this.busy = false;
+  }
+}
 export const useEngine = (v, e) => { engines[v] = e; }; // tests run the engine without a Web Worker
 
 function shuffled() {

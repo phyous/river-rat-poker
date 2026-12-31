@@ -2,12 +2,12 @@
   "latest": "riverrat",
   "versions": {
     "riverrat": {
-      "bytes": 23347090,
+      "bytes": 23352354,
       "pre": "pre-ecd3016e5e.gz",
       "flop": "flop-9e7c3d6541.gz",
       "turn": "turn-84e816012a.gz",
-      "wasm": "wasm-e5805e0d95.gz",
-      "wasmt": "wasmt-8dfb4a3af6.gz"
+      "wasm": "wasm-0a67466707.gz",
+      "wasmt": "wasmt-91d82f2d41.gz"
     },
     "tournament": {
       "wasm": "wasm-7c44bb97b2.gz",

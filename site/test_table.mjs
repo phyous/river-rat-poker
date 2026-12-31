@@ -70,6 +70,7 @@ async function hand(action, deal, allViews) {
       cards: [deal.slice(0, 2), deal.slice(2, 4)], deck: deal.slice(4), action, thoughts: []
     };
     localStorage.removeItem("rr.rec.riverrat");
+    localStorage.setItem("rr.auto", "false");
     localStorage.setItem("rr.game.riverrat.full", JSON.stringify({ version: "game", chips, dealer: 1, hands: 0, rising: false, out: [], live }));
     const send = Worker.prototype.postMessage;
     window.timings = [];

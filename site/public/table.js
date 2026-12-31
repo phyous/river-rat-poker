@@ -1,5 +1,7 @@
 import { parse as read, tokens, rank, button as btnSeat, smallBlind, STACK, BB } from "./rules.js";
-import { PLAYERS, HANDS_PER_LEVEL } from "./players.js?v=play-4";
+import { PLAYERS, HANDS_PER_LEVEL, Coach } from "./players.js?v=play-5";
+import { choices, lesson, say as inWords } from "./coach.js?v=play-5";
+import { openAnalysis, refresh, mistakes } from "./analysis.js?v=play-5";
 const $ = (s) => document.querySelector(s), sleep = (ms) => new Promise((r) => setTimeout(r, (still ? 0.3 : fast ? 0.35 : 1) * ms));
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches, num = (n) => Math.round(n).toLocaleString("en-US");
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("rr." + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("rr." + k, JSON.stringify(v)); } catch {} } };
@@ -159,7 +161,7 @@ async function hand() {
   if (busy) return; busy = true; const my = ++round; fast = false; shown = []; controls(null); msg(""); $("#board").innerHTML = ""; $("#pot").innerHTML = ""; standings(); score(); for (const e of spots) { e.root.classList.remove("folded"); e.bet.innerHTML = e.cards.innerHTML = ""; e.say.classList.remove("on"); }
   turn(null);
   try {
-    const back = !!game.live, s = await (back ? game.resume() : game.deal()); if (my !== round) return; layout(); snap = s; keep(); fast = back; const first = upNext(s); first?.catch(() => {});
+    const back = !!game.live, s = await (back ? game.resume() : game.deal()); if (my !== round) return; layout(); snap = s; keep(); newPage(s); fast = back; const first = upNext(s); first?.catch(() => {});
     const n = s.n;
     placeDealer();
     money(parse("")); let i = 0;
@@ -178,7 +180,8 @@ async function hand() {
       if (mine) setTimeout(() => c.classList.add("up"), landed);
       readyAt = Math.max(readyAt, landed + (mine ? 420 : 0));
     }
-    if (!instant) await sleep(readyAt);
+    // A late tap or a double click on the last hand's buttons must not land on this hand's.
+    if (!instant) await sleep(readyAt); else if (!back) await new Promise((r) => setTimeout(r, 600));
     if (my !== round) return; await play(s); fast = false; if (my === round) await flow(my, first);
   } catch (e) { fail(e, my); } finally { if (my === round) busy = false; }
 }
@@ -220,7 +223,7 @@ async function flow(my, next) {
 }
 async function act(t) {
   if (busy) return; busy = true; const my = round; controls(null); msg("");
-  const opt = { ...snap, action: snap.action + t };
+  const opt = { ...snap, action: snap.action + t }; study(opt);
   try {
     const pend = Promise.resolve(game.act(t)), next = pend.then((s) => my === round ? (keep(), upNext(s)) : null); next.catch(() => {}); await play(opt); if (my !== round) return;
     if (t === "f" && !parse(opt.action).over) { fast = true; msg("You're out of this one. The others play on."); button("Skip to the next hand", () => skip(next), "main"); }
@@ -243,7 +246,7 @@ function ended() {
   const t = store.get("wins." + who.id, { n: 0, w: 0 }); store.set("wins." + who.id, { n: t.n + 1, w: t.w + won }); store.set(activeSlot, null);
   standings(); turn(won ? spots[0] : null); controls(null); if (won) $("#table").classList.add("won");
   msg(won ? `You win the game. All ${num(players * STACK)} chips are yours, after ${game.hands} hands.` : players === 2 ? `${spots[1].name} has all the chips. You lasted ${game.hands} hands.` : `You're out of chips and finish ${place(game.chips.filter(Boolean).length + 1)} of ${players}.`);
-  button("Game modes", choose, ""); button("New game", () => sit(who, true), "main"); return true;
+  button("Game modes", choose, ""); if (coached() && page?.moves.length) analysisButton(); button("New game", () => sit(who, true), "main"); mark(); return true;
 }
 const show = (c) => c.map((c) => (c[0] === "T" ? "10" : c[0]) + { c: "♣", d: "♦", h: "♥", s: "♠" }[c[1]]).join(" ");
 const names = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l.at(-1);
@@ -264,10 +267,12 @@ async function after(my) {
   const pays = s.net.map((v, p) => [p, v + g.put?.[p]]).filter(([p, v]) => s.winners.includes(p) && v > 0);
   await Promise.all(pays.map(([p, v]) => { click(); return fly(chips(v), $("#pot"), spot(p).plate, 480); })); if (my !== round) return; $("#pot").innerHTML = "";
   if (g.live.length === 1 && s.n === 2 && s.cards?.[1 - me]) line += ` <small>${spot(1 - me).name} had ${show(s.cards[1 - me])}.</small>`;
+  finishPage(s);
   const gone = close(s).filter((x) => x !== "You"); if (gone.length) line += ` ${names(gone)} ${gone.length > 1 ? "are" : "is"} out.`;
   standings(); if (ended()) { msg(line + " " + $("#msg").innerHTML); return; }
   msg(line); $("#raise").hidden = true; $("#acts").innerHTML = "";
-  if (s.thoughts?.length) button(s.n > 2 ? "What they were thinking" : "What it was thinking", think, ""); button("Next hand", hand, "main", "Space");
+  if (coached() && page?.moves.length) analysisButton();
+  dealNext(button("Next hand", hand, "main", "Space"), g.live.length > 1 ? 5500 : 3000);
 }
 function fail(e, my, loading = false) {
   if (my !== round) return; console.error(e); turn(null); controls(null);
@@ -276,10 +281,75 @@ function fail(e, my, loading = false) {
   button("Try again", () => sit(who, false, players), "main");
 }
 
+/* ---- round analysis ---- */
+// Every decision of yours goes to the coach as soon as you make it, so the analysis is ready when the round ends.
+const coach = new Coach();
+let page = null, book = [], isFresh = false;
+const books = {}; // the rounds of each game, so a late lesson lands in the right one
+const coached = () => who?.id === "riverrat" && snap?.n === 2;
+function newPage(s) { page = s.n === 2 ? { no: 0, me: s.seat, hole: s.hole, t: s.t, moves: [], lessons: [], pending: 0, short: Math.min(...s.t.stacks) <= 2 * s.t.bb } : null; mark(); if (s.action) study(s); }
+function study(s) {
+  const p = page; if (!p || !coached()) return;
+  const list = choices({ action: s.action, board: s.board, me: p.me, t: p.t }), from = p.moves.length;
+  if (list.length === from) return;
+  p.moves.push(...list.slice(from).map((c) => ({ street: ["Before the flop", "Flop", "Turn", "River"][c.street], did: inWords(c.move, c, true) })));
+  if (p.short) return;
+  if (!from) coach.start(p.me, p.hole, p.t);
+  look(p, list, from);
+}
+function look(p, list, from) {
+  list.slice(from).forEach((c, k) => {
+    p.pending++;
+    coach.look(c).then((r) => { if (r) p.lessons[from + k] = lesson(c, r, p.hole, p.me); }).catch(() => {}).finally(() => {
+      p.pending--; if (p.opp) { mark(); refresh(p); saveBooks(); }
+    });
+  });
+}
+/** Lessons that were still on their way when the page was closed. */
+function catchUp() {
+  for (const p of book.slice(-3)) {
+    const from = p.moves.findIndex((_, i) => !p.lessons[i]);
+    if (p.pending || p.short || p.tried || !p.action || from < 0) continue;
+    p.tried = true; coach.start(p.me, p.hole, p.t); look(p, choices({ action: p.action, board: p.board, me: p.me, t: p.t }), from);
+  }
+}
+function finishPage(s) {
+  if (!page?.moves.length || !coached()) return;
+  Object.assign(page, { action: s.action, board: s.board, opp: s.cards[1 - s.seat], net: s.win, no: (book.at(-1)?.no ?? 0) + 1 });
+  book.push(page); if (book.length > 30) book.shift(); saveBooks(); mark();
+}
+const saveBooks = () => { for (const k in books) store.set(k, books[k].map(({ pending, tried, ...r }) => ({ ...r, pending: 0 }))); };
+/** The button that opens the last round, and a dot when it holds a tip. */
+const analyse = () => book.length && openAnalysis(book), tip = (r) => r && mistakes(r).length > 0;
+function analysisButton() { const b = button("Round analysis", analyse, "ana"); b.classList.toggle("tip", tip(book.at(-1))); return b; }
+function mark() {
+  const last = book.at(-1), b = $("#last"); b.hidden = !last || !coached() || !!(snap?.over && $("#acts .ana"));
+  b.classList.toggle("tip", tip(last)); $("#acts .ana")?.classList.toggle("tip", tip(last));
+}
+$("#last").onclick = analyse;
+$("#lesson").addEventListener("close", () => { const next = $("#acts .main kbd")?.parentNode; if (snap?.over && next) next.focus(); });
+/** The next hand deals itself. Opening any dialog or leaving the tab holds it. */
+let clock;
+function dealNext(b, ms) {
+  mark(); clearInterval(clock); if (!store.get("auto", true)) return;
+  const my = round; let left = ms, then = performance.now(); b.classList.add("auto");
+  clock = setInterval(() => {
+    const now = performance.now(); let dt = now - then; then = now;
+    if (dt > 400) { left = Math.max(left, 1500); dt = 0; } // the phone was locked, or the tab asleep
+    if (my !== round || !b.isConnected) return clearInterval(clock);
+    if (document.hidden || document.querySelector("dialog[open]")) { left = Math.max(left, 1500); return; }
+    if (!store.get("auto", true)) { b.classList.remove("auto"); return clearInterval(clock); }
+    left -= dt; b.style.setProperty("--left", Math.max(0, Math.min(1, left / ms)));
+    if (left <= 0) { clearInterval(clock); hand(); }
+  }, 60);
+}
+$("#room").addEventListener("click", (e) => { if (!busy && snap?.over && $("#acts .auto") && !e.target.closest("button")) hand(); });
+
 /* ---- controls ---- */
 function button(t, f, c = "", key) { const b = document.createElement("button"); b.className = "act " + c; b.innerHTML = t + (key ? `<kbd>${key}</kbd>` : ""); b.onclick = f; $("#acts").append(b); return b; }
 let bet = 0, B = null;
 function controls(g) {
+  if ($("#acts").contains(document.activeElement)) $("#acts").focus();
   $("#acts").innerHTML = ""; $("#raise").hidden = true; B = null; if (!g) return;
   if (g.toCall > 0) button("Fold", () => act("f"), "", "F");
   const all = g.toCall >= g.stacks[g.turn]; button(g.toCall > 0 ? `${all ? "Call all in" : "Call"} ${num(Math.min(g.toCall, g.stacks[g.turn]))}` : "Check", () => act(g.toCall > 0 ? "c" : "k"), g.canRaise ? "" : "main", "C");
@@ -302,11 +372,6 @@ addEventListener("keydown", (e) => { if (document.querySelector("dialog[open]") 
   if (g && k === "f" && g.toCall > 0) act("f"); else if (g && (k === "c" || k === "k")) act(g.toCall > 0 ? "c" : "k"); else if (g && k === "r" && B) act("b" + bet); else if (g && (k === "arrowup" || k === "arrowdown")) { e.preventDefault(); nudge(k === "arrowup" ? 1 : -1); } else if (snap?.over && $("#acts .main kbd") && (k === " " || k === "enter") && e.target.tagName !== "BUTTON") { e.preventDefault(); hand(); } });
 
 /* ---- dialogs ---- */
-function think() {
-  const nm = (o, st, i, all) => (o === "f" ? "Fold" : o === "k" ? "Check" : o === "c" ? "Call" : `${+o.slice(1) >= (snap.n === 2 && snap.t ? Math.min(...snap.t.stacks) : snap.t?.stacks[0]) - 1 ? "All in" : (all.some((x) => x.a === "f") ? "Raise " : "Bet ") + num(+o.slice(1))}`);
-  $("#think").innerHTML = `<p>The bars show how often the engine would choose each move with its cards. The highlighted move is the one it played.</p>` + snap.thoughts.map((t) => `<section><h3>${snap.n > 2 ? `${spot(t.seat).name} (${show(snap.cards[t.seat])}), ` : ""}${["before the flop", "flop", "turn", "river"][t.street]}</h3>${t.options.filter((o) => o.p >= .005 || o.a === t.move).map((o, i, a) => `<div class="${o.a === t.move ? "did" : ""}"><span>${nm(o.a, t.street, i, a)}</span><i style="width:${Math.max(1, o.p * 100)}%"></i><em>${Math.round(o.p * 100)}%</em></div>`).join("")}</section>`).join("");
-  $("#review").showModal();
-}
 function choose() {
   want = players;
   $("#dismiss-pick").hidden = !who;
@@ -337,6 +402,7 @@ function list() {
   fresh.checked = store.get("fresh", false);
   fresh.parentElement.hidden = want > 2;
   fresh.onchange = () => { store.set("fresh", fresh.checked); list(); };
+  const auto = $("#auto"); auto.checked = store.get("auto", true); auto.onchange = () => store.set("auto", auto.checked);
   $("#list").replaceChildren();
   for (const p of PLAYERS) {
     if (want > p.max) continue;
@@ -393,6 +459,7 @@ async function sit(p, fresh = false, count = players, dealer) {
   if (url.href !== location.href) history.replaceState(history.state, "", url);
   busy = true;
   who = p;
+  isFresh = freshHands(p);
   players = want = count;
   snap = null;
   $("#table").classList.remove("won");
@@ -409,6 +476,9 @@ async function sit(p, fresh = false, count = players, dealer) {
   controls(null);
   $("#board").innerHTML = $("#pot").innerHTML = "";
   game = p.make(players, saved, freshHands(p));
+  const kept = `book.${p.id}.${isFresh ? "fresh" : "full"}`;
+  if (fresh || (!saved && !isFresh && dealer == null)) books[kept] = [];
+  page = null; book = books[kept] ??= store.get(kept, []); mark(); if (p.id === "riverrat") catchUp();
   if (!saved && dealer != null) (game.table ?? game).dealer = dealer;
   if (game.chips && (!saved || carried)) game.rising = store.get("rise", true);
   standings();
@@ -428,6 +498,7 @@ async function sit(p, fresh = false, count = players, dealer) {
     fail(e, my, true);
   }
 }
+$("#pick").addEventListener("close", () => { if (who?.max === 2 && freshHands(who) !== isFresh) sit(who); }); // the option counts even when you just close the menu
 $("#who").onclick = choose; $("#snd").onclick = () => { sound = !sound; store.set("sound", sound); snd(); click(); };
 const snd = () => { $("#snd").title = sound ? "Sound is on" : "Sound is off"; $("#snd").setAttribute("aria-pressed", sound); }; snd();
 const query = new URLSearchParams(location.search);

@@ -7,7 +7,7 @@
 <title>Play RiverRat · No-limit hold’em</title>
 <meta name="description" content="Play heads-up no-limit hold’em against RiverRat. The engine runs in your browser, starting with 20,000 play chips each.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./table.css?v=play-4">
+<link rel="stylesheet" href="./table.css?v=play-5">
 </head>
 <body>
 <header>
@@ -22,6 +22,7 @@
   </nav>
 </header>
 <main id="room" aria-label="Poker table">
+  <button id="last" type="button" hidden>Last round</button>
   <noscript>Enable JavaScript to play this game. <a href="./">Return to the model card</a></noscript>
   <div id="table">
     <div class="felt"></div><div class="mark" aria-hidden="true">RiverRat</div>
@@ -36,7 +37,7 @@
     <div id="presets"></div>
     <div class="slide"><button id="less" aria-label="Bet less">−</button><input id="amt" type="range" aria-label="Bet size"><button id="more" aria-label="Bet more">+</button></div>
   </div>
-  <div id="acts"></div>
+  <div id="acts" tabindex="-1"></div>
 </footer>
 <dialog id="pick" aria-labelledby="pick-title">
   <form method="dialog">
@@ -49,6 +50,7 @@
     <fieldset id="count"><legend>Players, including you</legend></fieldset>
     <div id="list"></div>
     <label class="check"><input type="checkbox" id="rise"> Raise blinds every 10 hands</label>
+    <label class="check"><input type="checkbox" id="auto"> Deal the next hand automatically</label>
     <label class="check"><input type="checkbox" id="fresh"> Start every hand with 20,000 chips against RiverRat</label>
     <div class="more"><a href="./">← Model card</a><a href="https://www.slumbot.com/" target="_blank" rel="noopener noreferrer">Play on Slumbot ↗</a></div>
   </form>
@@ -97,8 +99,14 @@
     <p>It’s the average number of big blinds won per 100 hands. With a 100-chip big blind, winning 500 chips over 100 hands gives you +5 bb/100. A negative score means a loss.</p>
     <p>Luck can swing a short match. See how <a href="./#benchmarks">the Slumbot benchmark</a> accounts for luck.</p>
   </details>
-  <p class="tip">After a hand against RiverRat, choose <strong>What it was thinking</strong> to see the moves it considered and how often it would play each one.</p>
+  <p class="tip">After a round against RiverRat, open <strong>Round analysis</strong>. It replays the hand from your seat, using only what you could see, and shows the play that would have earned more.</p>
 </dialog>
-<dialog id="review" aria-labelledby="thought-title"><form method="dialog"><h2 id="thought-title">What it was thinking</h2><div id="think"></div><button class="act main">Back to the table</button></form></dialog>
-<script type="module" src="./table.js?v=play-4"></script>
+<dialog id="lesson" aria-labelledby="lesson-title">
+  <form method="dialog" class="lesson-head">
+    <button type="button" id="round-prev" aria-label="Earlier round"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button><b id="round-no">Round</b><button type="button" id="round-next" aria-label="Later round"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+    <button class="dismiss" aria-label="Back to the table"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </form>
+  <div id="lesson-body"></div>
+</dialog>
+<script type="module" src="./table.js?v=play-5"></script>
 </body></html>

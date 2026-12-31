@@ -130,12 +130,6 @@ dialog a:hover,.seat-heading .guide-open:hover{color:var(--accent);text-decorati
 #list em{color:var(--accent);font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
 #list small{color:#a33929;background:#f7e3d8;padding:3px 6px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
 .more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px}
-#think section{border-top:1px solid var(--line);padding:12px 0}
-#think h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--dim)}
-#think div{display:grid;grid-template-columns:112px 1fr 48px;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:15px;padding:2px 0}
-#think div i{height:8px;border-radius:0 4px 4px 0;background:#bdc9c0;min-width:1px}#think .did i{background:var(--brass)}#think .did span{font-weight:700}
-#think div em{font-style:normal;text-align:right}
-#review .act{width:100%;margin-top:14px;color:var(--paper);background:var(--ink);box-shadow:none}
 @media (max-width:700px){#table{height:100%;max-height:640px;width:min(100%,430px);--r:200px}.felt{inset:9% 3%}.say{font-size:14px;padding:4px 9px}.say.me{bottom:22.5%;left:auto;right:4px}.act kbd{display:none}header{padding-left:14px;padding-right:14px;gap:6px;font-size:14px}nav{gap:14px}#score{font-size:15px}}
 @media (max-height:560px) and (min-width:701px){#dock{height:168px;gap:5px}.act{min-height:46px}#acts{min-height:46px}.mark{display:none}#presets button{min-height:34px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:1.6s}}
@@ -280,3 +274,64 @@ nav .guide-open{display:grid;place-items:center;padding:9px 6px}
   #table .bet{font-size:13px;gap:3px}
   #table .bet .chips{width:18px;scale:.72;transform-origin:left}
 }
+
+/* Between hands: the next one deals itself, and the last round stays one tap away. */
+#last{position:absolute;left:clamp(8px,2.5vw,40px);top:2px;z-index:5;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #ffffff33;background:#0f1d18e6;color:var(--ink);font-size:14px;font-weight:600}
+#last:hover{background:#1c2d26}
+.tip:after,#last.tip:after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--brass);vertical-align:1px}
+#guide .tip:after{display:none}
+.act.auto{position:relative;overflow:hidden}
+.act.auto:before{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:left;transform:scaleX(var(--left,1));background:#23150366}
+
+/* Round analysis: one lesson, the picture behind it, and your other decisions. */
+#lesson{--good:#1b5143;--bad:#ad3c2c;--mid:#d99a2b;--none:#dad9cb;width:min(840px,calc(100vw - 24px));padding:0 30px 26px;user-select:text;-webkit-user-select:text}
+.lesson-head{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;gap:4px;padding:14px 0 10px;font-variant-numeric:tabular-nums}
+.lesson-head b{min-width:76px;text-align:center;font-weight:600;color:var(--dim)}
+.lesson-head button:not(.dismiss){display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none}
+.lesson-head button:not(.dismiss):hover{background:#15271e12}.lesson-head button:disabled{opacity:.25;cursor:default}
+.lesson-head button:not(.dismiss) svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lesson-head .dismiss{margin-left:auto}
+#lesson h2{margin:4px 0 6px;font-size:clamp(30px,5vw,40px)}#lesson h2:focus{outline:none}
+#lesson .net{margin:0 0 20px;font-size:16px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:30px}
+.duel{display:grid;grid-template-columns:auto auto;gap:14px 22px;justify-content:start;margin-bottom:18px}
+.duel .mid{grid-column:1/-1;grid-row:2}
+.duel small,.path small{display:block;font-size:13px;color:var(--dim);font-weight:500}
+.duel p{display:flex;gap:4px;margin:4px 0 0}
+.mini{display:grid;place-items:center;width:38px;height:50px;border-radius:5px;background:#fff;border:1px solid #cfd0c2;font-weight:720;font-size:18px;line-height:1;letter-spacing:-.04em}
+.mini i{font-style:normal;font-size:16px;line-height:1}.mini.gap{background:none;border-style:dashed}.mini.dim:not(.gap){opacity:.32}
+.path{display:grid;gap:6px}
+.path button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border:1px solid transparent;border-radius:10px;background:#15271e0a;text-align:left;font-weight:600;line-height:1.25}
+.path button:hover{background:#15271e14}.path button[aria-pressed=true]{background:#fff;border-color:var(--ink)}
+.ic{flex:none;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic circle{stroke:none}.ic.yes circle{fill:var(--good)}.ic.no circle{fill:var(--bad)}.ic.odd circle{fill:#7d877e}.ic.wait circle{stroke:#a9b0a4;stroke-dasharray:12 40;fill:none;transform-origin:center;animation:spin 1s linear infinite}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.swap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px!important;font-size:20px;font-weight:680;letter-spacing:-.015em;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+.swap span{display:inline-flex;align-items:center;gap:8px}.swap .ic{width:22px;height:22px}.swap .was:not(:only-child){color:var(--dim);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#ad3c2c99}
+.to{width:24px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.why{font-size:17px;line-height:1.5;color:var(--ink)!important;max-width:34em;margin:0 0 20px!important}
+#lesson figure{margin:0}
+.gauge figcaption{display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--dim);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.gauge figcaption b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}.gauge .need{text-align:right}
+.gauge .bar{position:relative;height:16px;border-radius:4px;background:var(--none)}
+.gauge .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--good)}.gauge.short .bar i{background:var(--bad)}
+.gauge .bar s{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.chart{max-width:430px}
+.chart .grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;font-size:clamp(7.500px,2.1vw,10.500px);font-weight:600;letter-spacing:-.03em}
+.chart .grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:3px}
+.chart .r{background:var(--good);color:#fff}.chart .c{background:var(--mid);color:#241503}.chart .f{background:var(--none);color:#5b6358}
+.chart .me{outline:3px solid var(--ink);outline-offset:1px;z-index:1;box-shadow:0 0 0 1px var(--paper);border-radius:4px}
+.chart figcaption{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--dim)}
+.chart figcaption span{display:inline-flex;align-items:center;gap:6px}.chart figcaption i{width:13px;height:13px;border-radius:3px}.chart .note{margin-left:auto}
+.habit{margin-top:22px;padding:14px 16px;border-radius:10px;background:#d99a2b24;font-size:15px;line-height:1.5}
+@media (max-width:760px){
+  #lesson{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:0 18px calc(22px + env(safe-area-inset-bottom))}
+  .lesson-head{padding-top:calc(8px + env(safe-area-inset-top))}
+  .cols{display:flex;flex-direction:column;gap:18px}.side{display:contents}.path{order:2}
+  #lesson .net{margin-bottom:14px}#lesson .why{margin-bottom:16px!important}
+  .duel{display:flex;justify-content:space-between;gap:8px;margin-bottom:0}.duel .mid{order:0}
+  .mini{width:clamp(26px,8vw,34px);height:clamp(36px,11vw,46px);font-size:clamp(13px,4vw,16px)}.mini i{font-size:13px}.duel p{gap:3px}
+  .path{grid-template-columns:1fr 1fr}
+  #last{min-height:36px;padding:4px 12px;font-size:13px}
+}
+#acts:focus{outline:0}

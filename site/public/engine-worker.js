@@ -29,7 +29,7 @@ async function start(bytes, many, want) {
 /** Preflop tables for 3 to 6 players, fetched the first time they are needed. */
 const ringTables = () => (tables ||= Promise.all(files.tables.map((u) => get("./engine/" + u, () => {}))).then((bs) => { for (const b of bs) { const p = put(b); x.table_load(p, b.length); x.dealloc(p, b.length); } }));
 async function load(m) {
-  const man = await (await fetch("./engine/manifest.json?v=play-4", { cache: "no-cache" })).json(), v = man.versions[m.version === "latest" ? man.latest : m.version];
+  const man = await (await fetch("./engine/manifest.json?v=play-5", { cache: "no-cache" })).json(), v = man.versions[m.version === "latest" ? man.latest : m.version];
   if (!v) throw Error("Engine version unavailable");
   let got = 0; const tick = (n) => { got += n; postMessage({ progress: Math.min(1, got / v.bytes) }); };
   const many = v.wasmt && self.crossOriginIsolated && !m.single && navigator.hardwareConcurrency > 2;
@@ -48,6 +48,12 @@ onmessage = async ({ data: m }) => {
     if (m.op === "load") postMessage({ id: m.id, ...(await load(m)) });
     else if (m.op === "new") { x.hand_new(m.me, m.cards[0], m.cards[1], m.stack, m.sb, m.bb); postMessage({ id: m.id }); }
     else if (m.op === "newTable") { await ringTables(); const p = put(new Uint8Array(new Int32Array(m.stacks).buffer)); x.table_new(p, m.stacks.length, m.sb, m.bb, level); x.dealloc(p, m.stacks.length * 4); postMessage({ id: m.id }); }
+    else if (m.op === "coachNew") { x.coach_new(m.me, m.cards[0], m.cards[1], m.stack, m.sb, m.bb, m.level); postMessage({ id: m.id }); }
+    else if (m.op === "coach") {
+      const a = new TextEncoder().encode(m.action), b = new Uint8Array(m.board.length ? m.board : 1), p = put(a), q = put(b), n = x.coach(p, a.length, q, m.board.length);
+      const s = new TextDecoder().decode(mem().slice(x.out_ptr(), x.out_ptr() + n)); x.dealloc(p, a.length); x.dealloc(q, b.length);
+      postMessage({ id: m.id, lesson: JSON.parse(s) });
+    }
     else if (m.op === "decide" || m.op === "ponder") { // two players: an action string; more: a list of events by seat
       const a = new TextEncoder().encode(m.action || " "), al = m.action.length, b = new Uint8Array(m.board.length ? m.board : 1), bl = m.board.length, p = put(a), q = put(b), t = performance.now();
       let n = 0;

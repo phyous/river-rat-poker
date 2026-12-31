@@ -15,7 +15,7 @@ try {
   });
   // Choose the big blind to ensure a solver decision before the user's turn.
   // Leave the cryptographic shuffle and worker RNG untouched.
-  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.addInitScript(() => { Math.random = () => 0; if (localStorage.getItem("rr.auto") === null) localStorage.setItem("rr.auto", "false"); });
   const state = async key => page.evaluate(id => JSON.parse(localStorage.getItem("rr.game.riverrat." + id)), key);
   const wait = async () => {
     await page.waitForSelector("#acts button", { timeout: 120000 });
@@ -44,38 +44,53 @@ try {
     }
     assert.fail("The hand did not finish");
   };
-  const first = await state("full");
+  // RiverRat may fold its first hand at once. Move on to one that is still being played.
+  let first = await state("full");
+  while (!first.live) {
+    await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
+    await wait();
+    first = await state("full");
+  }
+  const start = first.live.t.stacks, before = first.hands;
   assert.equal(first.version, "game");
   assert.ok(first.rising);
-  assert.deepEqual(first.live.t, { stacks: [20000, 20000], sb: 50, bb: 100 });
-  assert.match(await page.locator("#score").innerText(), /Blinds 50\/100, up in 10 hands|Blinds 50\/100/);
+  if (!before) assert.deepEqual(first.live.t, { stacks: [20000, 20000], sb: 50, bb: 100 });
+  assert.match(await page.locator("#score").innerText(), /Blinds 50\/100, up in \d+ hands?|Blinds 50\/100/);
   await page.reload({ waitUntil: "domcontentloaded" });
   await wait();
   assert.deepEqual(await state("full"), first);
   await finish();
-  await page.locator("#acts button").filter({ hasText: "What it was thinking" }).click();
-  assert.ok(await page.locator("#think .did").count());
-  await page.locator("#review button").click();
+  await page.locator("#acts button").filter({ hasText: "Round analysis" }).click();
+  await page.waitForFunction(() => document.querySelector("#lesson[open] .why")?.textContent && !document.querySelector("#lesson .wait"), null, { timeout: 60000 });
+  await page.locator("#lesson .dismiss").click();
   // The result stays on the table and the next hand starts from it.
   const between = await state("full");
-  assert.equal(between.hands, 1);
+  assert.equal(between.hands, before + 1);
   assert.equal(between.chips[0] + between.chips[1], 40000);
-  assert.notEqual(between.chips[0], 20000);
+  assert.notDeepEqual([...between.chips].sort(), [...start].sort());
   await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
   await wait();
-  const second = await state("full");
-  assert.deepEqual(second.live.chairs, [1, 0]);
-  assert.deepEqual(second.live.t.stacks, [between.chips[1], between.chips[0]]);
+  let second = await state("full");
+  if (second.live) {
+    assert.deepEqual(second.live.chairs, [...first.live.chairs].reverse());
+    assert.deepEqual(second.live.t.stacks, second.live.chairs.map(c => between.chips[c]));
+  }
+  while (!second.live) {
+    await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
+    await wait();
+    second = await state("full");
+  }
   // Fresh chips every hand is an option, with its own hand and running score.
   await page.locator("#who").click();
   const rat = page.locator('#list [data-player="riverrat"]');
   assert.match(await rat.innerText(), /until one of you has all the chips/);
-  assert.match(await rat.innerText(), /Resume hand 2/);
+  assert.ok((await rat.innerText()).includes(`Resume hand ${second.hands + 1}`));
   await page.locator("#fresh").check();
   assert.match(await rat.innerText(), /20,000 fresh chips each hand/);
   await rat.click();
   await wait();
-  assert.deepEqual((await state("2")).live.t.stacks, [20000, 20000]);
+  const dealt = await state("2");
+  if (dealt) assert.deepEqual(dealt.live.t.stacks, [20000, 20000]);
   await finish();
   assert.equal(await state("2"), null);
   const stats = await page.evaluate(() => JSON.parse(localStorage.getItem("rr.rec.riverrat")));
@@ -85,7 +100,8 @@ try {
   assert.equal(Number(score.split(" ")[0].replace("−", "-")), stats.w / 100);
   await page.locator("#acts button").filter({ hasText: "Next hand" }).click();
   await wait();
-  assert.deepEqual((await state("2")).live.t.stacks, [20000, 20000]);
+  const again = await state("2");
+  if (again) assert.deepEqual(again.live.t.stacks, [20000, 20000]);
   assert.deepEqual(await state("full"), second);
   await finish();
   await page.locator("#who").click();
