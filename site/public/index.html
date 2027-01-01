@@ -74,6 +74,24 @@
         <span class="scale-labels"><span data-bb="0" data-unsigned>0</span><span data-bb="20" data-unsigned>20</span></span>
         <span id="unit-label">bb/100</span>
       </div>
+      <details class="ours" data-player="our">
+        <summary>
+          <span><strong>RiverRat</strong><small>Research engine<br>All-in adjusted<span class="compact">152,100 hands</span></small></span>
+          <span class="count">152,100</span>
+          <span class="track" aria-hidden="true"><i style="--start:0%;--length:97.739273%"></i></span>
+          <span class="result"><strong class="amount"><span data-bb="19.547854594923784">+19.5</span></strong><small>95% &nbsp;<span data-bb="10.859846877565467">+10.9</span> to <span data-bb="28.2358623122821">+28.2</span></small></span>
+        </summary>
+        <div class="details-text">
+              <p>RiverRat averaged <strong>+19.55 bb/100</strong> over two matches after adjusting for called all-ins. That is a win: the one-sided 95% lower limit is above zero, and it stays there when we group the hands into blocks of 100. Its raw return was +20.90 bb/100 (95% interval +11.77 to +30.03).</p>
+              <p>The first match gave +18.59 over 57,600 hands, with a wide 95% interval of +4.48 to +32.71. We then planned 94,500 more hands and committed to combining them whatever the result. The new hands averaged +20.13 (95% interval +9.11 to +31.15).</p>
+              <p>Together that makes 152,100 hands. We rebuilt every hand from Slumbot’s replies, settled each payout twice and repeated 2,290 decisions to verify them.</p>
+              <p>Two earlier attempts stopped after about 15,000 hands each. We never scored them.</p>
+              <p>RiverRat studied Slumbot’s past bets. The browser game searches fewer possible moves and has no separately measured win rate.</p>
+              <a href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-3.md">First match plan ↗</a>
+              <a href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-4.md">Second match plan ↗</a>
+              <a href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details ↗</a>
+        </div>
+      </details>
       <details class="peer" data-player="wizard">
         <summary>
           <span><strong>GTO Wizard</strong><small>Dynamic · 2023<br>All-in adjusted<span class="compact">152,110 hands</span></small></span>
@@ -86,22 +104,6 @@
               <p>The team reported Dynamic as its best trial under a seven-second move limit. Complex averaged +13.1 bb/100 over 151,650 hands, with a 95% interval of +4.5 to +21.6. Both scores adjust for all-in luck.</p>
               <a href="https://blog.gtowizard.com/dynamic-sizing-benchmarks/#benchmarks-against-slumbot">Benchmark report ↗</a>
               <a href="https://blog.gtowizard.com/content/2026/03/image-379.png">Dynamic graph ↗</a>
-        </div>
-      </details>
-      <details class="ours" data-player="our">
-        <summary>
-          <span><strong>RiverRat</strong><small>Research engine<br>All-in adjusted<span class="compact">57,600 hands</span></small></span>
-          <span class="count">57,600</span>
-          <span class="track" aria-hidden="true"><i style="--start:0%;--length:92.971495%"></i></span>
-          <span class="result"><strong class="amount"><span data-bb="18.59429891700176">+18.6</span></strong><small>95% &nbsp;<span data-bb="4.479411694640646">+4.5</span> to <span data-bb="32.70918613936287">+32.7</span></small></span>
-        </summary>
-        <div class="details-text">
-              <p>RiverRat averaged <strong>+18.59 bb/100</strong> after adjusting for called all-ins. That is a win: the one-sided 95% lower limit is above zero, and it stays there when we group the hands into blocks of 100. Its raw return was +22.19 bb/100 (95% interval +7.29 to +37.08).</p>
-              <p>The match covers 57,600 hands. We rebuilt every hand from Slumbot’s replies, settled each payout twice and repeated 856 decisions to verify them.</p>
-              <p>Two earlier attempts stopped after about 15,000 hands each. We never scored them.</p>
-              <p>RiverRat studied Slumbot’s past bets. The browser game searches fewer possible moves and has no separately measured win rate.</p>
-              <a href="https://github.com/phyous/river-rat-poker/blob/main/evals/slumbot-plan-3.md">Match plan ↗</a>
-              <a href="https://github.com/phyous/river-rat-poker/tree/main/evals">Match details ↗</a>
         </div>
       </details>
       <details class="peer" data-player="supremus">
@@ -133,7 +135,7 @@
         </div>
       </details>
     </div>
-    <p class="score-gap">RiverRat minus GTO Wizard Dynamic comes to −0.81 bb/100 against Slumbot. The approximate 95% interval for the difference runs from −17.13 to +15.52. The interval includes zero, so either engine could be ahead.</p>
+    <p class="score-gap">RiverRat minus GTO Wizard Dynamic comes to +0.15 bb/100 against Slumbot. The approximate 95% interval for the difference runs from −11.80 to +12.09. The interval includes zero, so either engine could be ahead.</p>
     <p class="score-context"><strong>Separate matches.</strong> Time limits, Slumbot versions and adjustments for luck can vary. A higher average here doesn’t tell us who would win head to head. Select a player for details and sources.</p>
     <details class="reading">
       <summary>How do I read these scores?</summary>

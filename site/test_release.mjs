@@ -39,7 +39,7 @@ try {
     assert.equal(await list.locator(".ours").count(), 1);
     assert.equal(await page.locator(".ours summary strong").first().textContent(), "RiverRat");
     assert.doesNotMatch(await page.locator("#benchmarks").innerText(), /sample score|match in progress/i);
-    assert.equal(await page.locator('a[href$="slumbot-plan-3.md"]').count(), 1);
+    assert.equal(await page.locator('a[href$="slumbot-plan-4.md"]').count(), 1);
     const data = {wizard: [19.4,11.2,27.6], supremus: [17.6,9,26.2], rebel: [4.5,0.5]};
     const values = await list.locator(".amount span").evaluateAll(xs => xs.map(x => +x.dataset.bb));
     assert.deepEqual([...values].sort((a,b) => b-a), values);

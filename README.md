@@ -6,9 +6,9 @@ RiverRat is a poker AI that plays one-on-one no-limit Texas hold’em. It specia
 
 ## Against Slumbot
 
-RiverRat averaged **+18.59 bb/100** over **57,600 hands** after adjusting for called all-ins. The 95% interval runs from +4.48 to +32.71. The raw return was +22.19 bb/100. That is a win: the one-sided 95% lower limit is above zero, and it stays there when we group the hands into blocks of 100.
+RiverRat averaged **+19.55 bb/100** over **152,100 hands** in two matches after adjusting for called all-ins. The 95% interval runs from +10.86 to +28.24. The raw return was +20.90 bb/100. That is a win: the one-sided 95% lower limit is above zero, and it stays there when we group the hands into blocks of 100.
 
-[Match details and published comparisons](evals/README.md) · [Preregistered plan](evals/slumbot-plan-3.md)
+[Match details and published comparisons](evals/README.md) · Plans for the [first](evals/slumbot-plan-3.md) and [second](evals/slumbot-plan-4.md) match
 
 ## How it plays
 
